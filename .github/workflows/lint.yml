@@ -17,7 +17,7 @@ jobs:
     steps:
       # Full history: the commit message check needs the base branch as a
       # revision, which a shallow clone (the default) does not provide.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
