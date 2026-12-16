@@ -34,7 +34,12 @@ is a Python tool, so it runs from the same `.venv` as everything else
 | File | Content |
 |---|---|
 | `platformio.ini` | Board, framework and serial settings (one environment: `esp32dev`) |
-| `src/main.cpp` | Firmware source: Wi-Fi setup, status web page, blinking LED (no timer logic yet) |
+| `src/main.cpp` | Firmware: Wi-Fi setup, OTA, start input, LED, status |
+| `src/cycle.*` | Channel outputs and the 85.5 s cycle (pure logic) |
+| `src/settings.*` | Persistent channel configuration (flash) |
+| `src/web.*` | Web page and JSON API |
+| `data/index.html` | Configuration web page (stored in LittleFS on the board) |
+| `tools/simulator/` | Python simulator of the web interface |
 
 | Setting | Value | Why |
 |---|---|---|
@@ -47,6 +52,9 @@ is a Python tool, so it runs from the same `.venv` as everything else
 | `mise run fw:build` | Compile the firmware |
 | `mise run fw:upload` | Compile and flash the connected board over USB |
 | `mise run fw:ota` | Compile and flash the board over Wi-Fi (OTA, `cam-timer.local`) |
+| `mise run fw:uploadfs` | Upload the web page (`data/`) over USB |
+| `mise run fw:uploadfs:ota` | Upload the web page over Wi-Fi |
+| `mise run sim:web` | Run the web interface simulator on the PC |
 | `mise run fw:monitor` | Show the serial output (Ctrl+C to exit) |
 | `mise run fw:clean` | Remove build output in `.pio/` |
 
@@ -94,6 +102,40 @@ into setup mode.
 
 The board's own setup page is only reachable while the setup access point is
 up. Once connected, the Wi-Fi settings are not shown again.
+
+### Configuration web page
+
+The page `data/index.html` is stored on the board in LittleFS. It is served at
+`http://cam-timer.local` after login (user `admin`, password `password`).
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/` | GET | Configuration page |
+| `/api/config` | GET | Channel configuration |
+| `/api/config` | POST | Validate and store the configuration (enabled, start, end) |
+| `/api/status` | GET | Running state, elapsed time, outputs |
+| `/api/start` | POST | Start the 85.5 s cycle (until the start input is wired) |
+| `/api/stop` | POST | Stop the cycle |
+
+Times are in seconds with one decimal, 0.0 to 85.5. Eight channels are
+prepared; not all have to be used. Saved channel times and enabled flags are
+stored in the board's flash and survive a restart. The permanent flag is not
+stored: all outputs are off after power-up.
+
+The cycle runs 85.5 s and then stops. The start input is GPIO 27 (active
+LOW, pull-up, not wired yet).
+
+**Uploading the page:** `mise run fw:uploadfs` over USB, or
+`mise run fw:uploadfs:ota` over Wi-Fi. Firmware and page are separate
+uploads.
+
+### Simulator (without the board)
+
+`mise run sim:web` starts the same page and API on the PC at
+`http://127.0.0.1:8080` (user `admin`, password `password`). The simulator
+is implemented in `tools/simulator/server.py`. Its cycle logic and validation
+mirror `src/cycle.cpp` and `src/web.cpp`. The simulator keeps the configuration
+only in memory; it does not store it.
 
 ## Adding a dependency
 

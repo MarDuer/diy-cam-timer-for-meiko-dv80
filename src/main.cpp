@@ -1,23 +1,24 @@
-// Cam timer firmware: Wi-Fi setup via access point, then a web page on the
-// local network.
+// Cam timer firmware: Wi-Fi setup via access point, web interface on the
+// local network, persistent channel configuration, 85.5 s cycle.
 //
 // Start: if no Wi-Fi is stored, the board opens the access point
-// "CamTimer-Setup". Connect to it, open http://192.168.4.1 and enter the home
-// Wi-Fi. The credentials are stored on the board; later the board connects
-// by itself and shows its status page at http://cam-timer.local.
+// "CamTimer-Setup" (password "password"). Connect to it, open
+// http://192.168.4.1 and enter the home Wi-Fi. Afterwards the board connects
+// by itself and serves the configuration page at http://cam-timer.local.
 //
 // Erasing the Wi-Fi: hold the BOOT button (GPIO 0) for 3 seconds, or use the
 // "forget" button on the status page. The board then restarts into setup.
-//
-// Firmware updates over the network: `mise run fw:ota` (OTA, password in
-// kOtaPassword). The first update with OTA support must be done over USB.
 
 #include <Arduino.h>
 #include <ArduinoOTA.h>
 #include <ESPmDNS.h>
-#include <WebServer.h>
+#include <LittleFS.h>
 #include <WiFi.h>
 #include <WiFiManager.h>
+
+#include "cycle.h"
+#include "settings.h"
+#include "web.h"
 
 namespace {
 
@@ -27,16 +28,19 @@ constexpr uint8_t kLedPin = 2;
 constexpr uint8_t kButtonPin = 0;
 constexpr uint32_t kButtonHoldMs = 3000;
 constexpr uint32_t kBlinkIntervalMs = 500;
+// Start input (DI1) of the cycle, active LOW. Not wired yet; the cycle is
+// started from the web interface for now.
+constexpr uint8_t kStartInputPin = 27;
 
 constexpr char kSetupApName[] = "CamTimer-Setup";
-// Password of the setup access point (WPA2, at least 8 characters).
+// Password of the setup access point and of OTA updates (WPA2 needs at least
+// 8 characters).
 constexpr char kSetupApPassword[] = "password";
-// Password for over-the-air updates (see platformio.ini, env esp32dev-ota).
 constexpr char kOtaPassword[] = "password";
 constexpr char kHostName[] = "cam-timer";
 
 WiFiManager wifiManager;
-WebServer server(80);
+TimerState timer;
 
 bool ledOn = false;
 uint32_t lastBlinkMs = 0;
@@ -49,30 +53,6 @@ void forgetWifiAndRestart() {
   ESP.restart();
 }
 
-void handleStatusPage() {
-  String html =
-      "<!doctype html><html><head><meta charset='utf-8'>"
-      "<meta name='viewport' content='width=device-width,initial-scale=1'>"
-      "<title>Cam timer</title></head><body style='font-family:sans-serif'>"
-      "<h1>Cam timer</h1>";
-  html += "<p>Wi-Fi: " + WiFi.SSID() + "</p>";
-  html += "<p>IP address: " + WiFi.localIP().toString() + "</p>";
-  html += "<p>Uptime: " + String(millis() / 1000) + " s</p>";
-  html +=
-      "<form method='post' action='/forget'>"
-      "<button>Forget Wi-Fi and restart setup</button></form>";
-  html += "</body></html>";
-  server.send(200, "text/html", html);
-}
-
-void handleForget() {
-  server.send(200, "text/html",
-              "<p>Wi-Fi settings erased. The board restarts into setup mode.</p>");
-  server.client().flush();
-  delay(500);
-  forgetWifiAndRestart();
-}
-
 void updateLed() {
   if (millis() - lastBlinkMs >= kBlinkIntervalMs) {
     lastBlinkMs = millis();
@@ -81,7 +61,7 @@ void updateLed() {
   }
 }
 
-void checkButton() {
+void checkWifiButton() {
   if (digitalRead(kButtonPin) == LOW) {
     if (buttonPressedSinceMs == 0) {
       buttonPressedSinceMs = millis();
@@ -93,11 +73,21 @@ void checkButton() {
   }
 }
 
+// A falling edge on the start input starts the cycle.
+void checkStartInput() {
+  bool active = digitalRead(kStartInputPin) == LOW;
+  if (active && !timer.startInputActive) {
+    timer.cycle.start(millis());
+  }
+  timer.startInputActive = active;
+}
+
 }  // namespace
 
 void setup() {
   pinMode(kLedPin, OUTPUT);
   pinMode(kButtonPin, INPUT_PULLUP);
+  pinMode(kStartInputPin, INPUT_PULLUP);
   Serial.begin(115200);
   Serial.println("cam timer firmware started");
 
@@ -120,15 +110,21 @@ void setup() {
   ArduinoOTA.setPassword(kOtaPassword);
   ArduinoOTA.begin();
 
-  server.on("/", HTTP_GET, handleStatusPage);
-  server.on("/forget", HTTP_POST, handleForget);
-  server.begin();
+  // Mounts the web page; formats the filesystem if it is empty or broken.
+  if (!LittleFS.begin(true)) {
+    Serial.println("LittleFS mount failed");
+  }
+
+  loadChannels(timer.channels);
+  webBegin(timer);
   Serial.println("Web server started");
 }
 
 void loop() {
   ArduinoOTA.handle();
-  server.handleClient();
+  webHandle();
+  timer.cycle.update(millis());
+  checkStartInput();
   updateLed();
-  checkButton();
+  checkWifiButton();
 }

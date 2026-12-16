@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Schaltwerk-Konfigurator &amp; Live-Zustand (85,5 s)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --track: #e2e8f0;
+      --permanent: #d97706;
+      --permanent-bg: #fef3c7;
+      --on: #16a34a;
+      --on-bg: #dcfce7;
+      --off-bg: #f1f5f9;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    header {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      letter-spacing: 0.03em;
+      font-weight: 600;
+    }
+
+    header .meta {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 22px auto;
+      padding: 0 16px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+
+    .panel-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .panel-top h2 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .live-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .live-readout {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.9rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .pill.running {
+      background: var(--on-bg);
+      color: #166534;
+    }
+
+    .io-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+    }
+
+    .io-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: var(--off-bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .io-box.is-on {
+      background: var(--on-bg);
+      border-color: #86efac;
+    }
+
+    .io-name {
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    .io-state {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: #cbd5e1;
+      color: #1e293b;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .io-box.is-on .io-state {
+      background: var(--on);
+      color: #ffffff;
+    }
+
+    .timeline-area {
+      position: relative;
+    }
+
+    .playhead {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 2px;
+      background: #dc2626;
+      z-index: 20;
+      pointer-events: none;
+      display: none;
+    }
+
+    .playhead.active {
+      display: block;
+    }
+
+    .playhead::before {
+      content: "";
+      position: absolute;
+      top: -4px;
+      left: -4px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #dc2626;
+    }
+
+    .ruler-box {
+      position: relative;
+      height: 36px;
+      margin: 0 0 16px;
+      border-bottom: 1px solid var(--border);
+      user-select: none;
+    }
+
+    .ruler-tick {
+      position: absolute;
+      bottom: 0;
+      width: 1px;
+      height: 8px;
+      background: #cbd5e1;
+      transform: translateX(-0.5px);
+    }
+
+    .ruler-tick.major {
+      height: 14px;
+      background: #64748b;
+    }
+
+    .ruler-label {
+      position: absolute;
+      top: 0;
+      font-size: 0.75rem;
+      color: var(--muted);
+      transform: translateX(-50%);
+      white-space: nowrap;
+    }
+
+    .ruler-label.start-lbl {
+      transform: translateX(0);
+    }
+
+    .ruler-label.end-lbl {
+      transform: translateX(-100%);
+    }
+
+    .channels {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .channel-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      background: #fff;
+      transition: opacity 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .channel-card.disabled {
+      opacity: 0.55;
+    }
+
+    .channel-card.live-on {
+      box-shadow: inset 3px 0 0 var(--on);
+    }
+
+    .channel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .channel-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .channel-controls-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.86rem;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .timeline-track {
+      position: relative;
+      height: 28px;
+      background: var(--track);
+      border-radius: 6px;
+      margin-bottom: 10px;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .timeline-bar {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      border-radius: 5px;
+      cursor: grab;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-width: 8px;
+      user-select: none;
+    }
+
+    .timeline-bar:active {
+      cursor: grabbing;
+    }
+
+    .timeline-bar.permanent {
+      left: 0 !important;
+      width: 100% !important;
+      cursor: default;
+      background: var(--permanent) !important;
+      justify-content: center;
+      color: #fff;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .handle {
+      width: 10px;
+      height: 100%;
+      cursor: ew-resize;
+      background: rgba(255, 255, 255, 0.35);
+      flex-shrink: 0;
+    }
+
+    .handle:hover {
+      background: rgba(255, 255, 255, 0.65);
+    }
+
+    .inputs-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.86rem;
+    }
+
+    .field {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .field input[type="number"] {
+      width: 78px;
+      padding: 5px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .field input[type="number"]:disabled {
+      background: #f8fafc;
+      color: #94a3b8;
+    }
+
+    button.btn-apply {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.btn-apply:hover:not(:disabled) {
+      background: #e2e8f0;
+    }
+
+    button.btn-apply:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .duration-readout {
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .perm-badge {
+      display: none;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--permanent-bg);
+      color: #92400e;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .channel-card.is-permanent .perm-badge {
+      display: inline-block;
+    }
+
+    .channel-card.is-permanent .time-fields {
+      display: none;
+    }
+
+    .footer-bar {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button.btn {
+      padding: 8px 14px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    button.btn:hover {
+      background: #f8fafc;
+    }
+
+    button.btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    button.btn.primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .status-msg {
+      font-size: 0.85rem;
+      color: var(--muted);
+      min-height: 1.2em;
+    }
+
+    pre.json-out {
+      margin-top: 16px;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      overflow-x: auto;
+      display: none;
+    }
+
+    pre.json-out.visible {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>SCHALTWERK-KONFIGURATOR &amp; LIVE-ZUSTAND // KANÄLE 1–8</h1>
+    <div class="meta">Zykluszeit: 85,5 s · 8 Kanäle (nicht alle belegt)</div>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <div class="live-toolbar">
+        <div class="live-readout">
+          <span class="pill" id="run-pill">BEREIT / STOPP</span>
+          <span>Zykluszeit: <strong id="live-time">0,0 s</strong> / 85,5 s</span>
+          <span>Start-Eingang (DI1): <strong id="live-di1">AUS</strong></span>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn primary" id="btn-sim-toggle">Testlauf starten</button>
+          <button type="button" class="btn" id="btn-sim-stop">Stoppen</button>
+          <label class="toggle-label" style="margin-left:6px; font-size:0.86rem;">
+            <input type="checkbox" id="cb-auto-poll" />
+            <span>Auto-Update</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="io-grid" id="io-grid"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-top">
+        <h2>Schaltzeiten (0,0 s – 85,5 s)</h2>
+      </div>
+
+      <div class="timeline-area" id="timeline-area">
+        <div class="playhead" id="playhead"></div>
+        <div class="ruler-box" id="ruler"></div>
+        <div class="channels" id="channels"></div>
+      </div>
+
+      <div class="footer-bar">
+        <div class="status-msg" id="status">Bereit.</div>
+        <div class="actions">
+          <button type="button" class="btn" id="btn-toggle-json">JSON anzeigen</button>
+          <button type="button" class="btn" id="btn-reset">Zurücksetzen</button>
+          <button type="button" class="btn primary" id="btn-save">Konfiguration speichern</button>
+        </div>
+      </div>
+
+      <pre class="json-out" id="json-out"></pre>
+    </section>
+  </main>
+
+  <script>
+    const CYCLE_SECONDS = 85.5;
+    const CHANNEL_COUNT = 8;
+    const COLORS = [
+      "#2563eb",
+      "#ea580c",
+      "#0d9488",
+      "#7c3aed",
+      "#db2777",
+      "#4f46e5",
+      "#0891b2",
+      "#65a30d"
+    ];
+
+    const DEFAULT_STATE = {
+      channels: Array.from({ length: CHANNEL_COUNT }, (_, idx) => ({
+        channel: idx + 1,
+        enabled: false,
+        permanent: false,
+        start: 0.0,
+        end: 0.0
+      }))
+    };
+
+    function cloneDefaultState() {
+      return {
+        channels: DEFAULT_STATE.channels.map((c) => ({ ...c }))
+      };
+    }
+
+    let state = cloneDefaultState();
+
+    const live = {
+      running: false,
+      elapsedSec: 0.0,
+      di1Active: false,
+      outputs: Array(CHANNEL_COUNT).fill(false),
+      pollTimer: null
+    };
+
+    const rulerEl = document.getElementById("ruler");
+    const channelsEl = document.getElementById("channels");
+    const ioGridEl = document.getElementById("io-grid");
+    const playheadEl = document.getElementById("playhead");
+    const runPillEl = document.getElementById("run-pill");
+    const liveTimeEl = document.getElementById("live-time");
+    const liveDi1El = document.getElementById("live-di1");
+    const statusEl = document.getElementById("status");
+    const jsonOutEl = document.getElementById("json-out");
+
+    function roundSec(val) {
+      const clamped = Math.max(0, Math.min(CYCLE_SECONDS, Number(val) || 0));
+      return Math.round(clamped * 10) / 10;
+    }
+
+    function formatSec(val) {
+      return val.toFixed(1).replace(".", ",");
+    }
+
+    function evaluateChannelAt(ch, tSec, isRunning) {
+      if (!ch.enabled) return false;
+      if (ch.permanent) return true;
+      if (!isRunning) return false;
+      if (ch.end <= ch.start) return false;
+      return tSec >= ch.start && tSec < ch.end;
+    }
+
+    function renderLiveUI(sourceLabel) {
+      liveTimeEl.textContent = formatSec(live.elapsedSec) + " s";
+      liveDi1El.textContent = live.di1Active ? "EIN" : "AUS";
+
+      const hasAnyPerm = state.channels.some((c) => c.enabled && c.permanent);
+
+      if (live.running) {
+        runPillEl.textContent = sourceLabel || "AKTIV";
+        runPillEl.classList.add("running");
+        playheadEl.classList.add("active");
+        const pct = Math.min(100, (live.elapsedSec / CYCLE_SECONDS) * 100);
+        playheadEl.style.left = pct + "%";
+      } else {
+        runPillEl.textContent = sourceLabel || "BEREIT / STOPP";
+        runPillEl.classList.remove("running");
+        playheadEl.classList.toggle("active", hasAnyPerm);
+        playheadEl.style.left = "0%";
+      }
+
+      for (let i = 0; i < CHANNEL_COUNT; i++) {
+        const isOn = live.outputs[i];
+        const box = ioGridEl.querySelector(`.io-box[data-ch="${i + 1}"]`);
+        if (box) {
+          box.classList.toggle("is-on", isOn);
+          box.querySelector(".io-state").textContent = isOn ? "EIN" : "AUS";
+        }
+        const card = channelsEl.querySelector(`.channel-card[data-ch="${i + 1}"]`);
+        if (card) {
+          card.classList.toggle("live-on", isOn);
+        }
+      }
+    }
+
+    function applyLiveOutputs(tSec, isRunning, di1On, sourceLabel) {
+      live.elapsedSec = Math.max(0, Math.min(CYCLE_SECONDS, Number(tSec) || 0));
+      live.running = Boolean(isRunning);
+      live.di1Active = Boolean(di1On);
+
+      for (let i = 0; i < CHANNEL_COUNT; i++) {
+        live.outputs[i] = evaluateChannelAt(state.channels[i], live.elapsedSec, live.running);
+      }
+
+      renderLiveUI(sourceLabel);
+    }
+
+    function buildIoGrid() {
+      ioGridEl.innerHTML = "";
+      for (let i = 0; i < CHANNEL_COUNT; i++) {
+        const box = document.createElement("div");
+        box.className = "io-box";
+        box.dataset.ch = i + 1;
+        box.innerHTML = `
+          <span class="io-name">Kanal ${i + 1}</span>
+          <span class="io-state">AUS</span>
+        `;
+        ioGridEl.appendChild(box);
+      }
+    }
+
+    function buildRuler() {
+      rulerEl.innerHTML = "";
+      for (let s = 0; s <= Math.floor(CYCLE_SECONDS); s += 5) {
+        const pct = (s / CYCLE_SECONDS) * 100;
+        const tick = document.createElement("div");
+        tick.className = "ruler-tick" + (s % 10 === 0 ? " major" : "");
+        tick.style.left = pct + "%";
+        rulerEl.appendChild(tick);
+
+        if (s % 10 === 0) {
+          const lbl = document.createElement("div");
+          lbl.className = "ruler-label" + (s === 0 ? " start-lbl" : "");
+          lbl.style.left = pct + "%";
+          lbl.textContent = s + " s";
+          rulerEl.appendChild(lbl);
+        }
+      }
+      const endTick = document.createElement("div");
+      endTick.className = "ruler-tick major";
+      endTick.style.left = "100%";
+      rulerEl.appendChild(endTick);
+
+      const endLbl = document.createElement("div");
+      endLbl.className = "ruler-label end-lbl";
+      endLbl.style.left = "100%";
+      endLbl.textContent = "85,5 s";
+      rulerEl.appendChild(endLbl);
+    }
+
+    function syncChannelUI(index) {
+      const ch = state.channels[index];
+      const card = channelsEl.querySelector(`.channel-card[data-ch="${ch.channel}"]`);
+      if (!card) return;
+
+      card.classList.toggle("disabled", !ch.enabled);
+      card.classList.toggle("is-permanent", ch.permanent);
+
+      const enabledCb = card.querySelector(".cb-enabled");
+      const permCb = card.querySelector(".cb-permanent");
+      const startInp = card.querySelector(".inp-start");
+      const endInp = card.querySelector(".inp-end");
+      const applyBtn = card.querySelector(".btn-apply");
+      const durEl = card.querySelector(".duration-readout");
+      const bar = card.querySelector(".timeline-bar");
+
+      enabledCb.checked = ch.enabled;
+      permCb.checked = ch.permanent;
+      startInp.value = ch.start.toFixed(1);
+      endInp.value = ch.end.toFixed(1);
+
+      const timeEditable = ch.enabled && !ch.permanent;
+      startInp.disabled = !timeEditable;
+      endInp.disabled = !timeEditable;
+      if (applyBtn) {
+        applyBtn.disabled = !timeEditable;
+      }
+      permCb.disabled = !ch.enabled;
+
+      if (ch.permanent) {
+        durEl.textContent = "Dauer: Permanent EIN";
+        bar.classList.add("permanent");
+        bar.textContent = "PERMANENT EIN";
+      } else {
+        const dur = roundSec(Math.max(0, ch.end - ch.start));
+        durEl.textContent = `Dauer: ${formatSec(dur)} s`;
+        bar.classList.remove("permanent");
+        bar.innerHTML = `<span class="handle" data-handle="start"></span><span class="handle" data-handle="end"></span>`;
+        const leftPct = (ch.start / CYCLE_SECONDS) * 100;
+        const widthPct = (dur / CYCLE_SECONDS) * 100;
+        bar.style.left = leftPct + "%";
+        bar.style.width = widthPct + "%";
+      }
+
+      live.outputs[index] = evaluateChannelAt(ch, live.elapsedSec, live.running);
+      renderLiveUI();
+
+      if (jsonOutEl.classList.contains("visible")) {
+        jsonOutEl.textContent = JSON.stringify(state, null, 2);
+      }
+    }
+
+    function attachBarDrag(bar, index) {
+      let dragMode = null;
+      let startX = 0;
+      let origStart = 0;
+      let origEnd = 0;
+
+      bar.addEventListener("pointerdown", (e) => {
+        const ch = state.channels[index];
+        if (!ch.enabled || ch.permanent) return;
+
+        const trackRect = bar.parentElement.getBoundingClientRect();
+        if (!trackRect.width) return;
+
+        const handleType = e.target.dataset.handle;
+        dragMode = handleType === "start" ? "start" : handleType === "end" ? "end" : "move";
+        startX = e.clientX;
+        origStart = ch.start;
+        origEnd = ch.end;
+
+        bar.setPointerCapture(e.pointerId);
+        e.preventDefault();
+      });
+
+      bar.addEventListener("pointermove", (e) => {
+        if (!dragMode) return;
+        const ch = state.channels[index];
+        const trackRect = bar.parentElement.getBoundingClientRect();
+        const deltaSec = ((e.clientX - startX) / trackRect.width) * CYCLE_SECONDS;
+
+        if (dragMode === "move") {
+          const span = origEnd - origStart;
+          let nextStart = roundSec(origStart + deltaSec);
+          let nextEnd = roundSec(nextStart + span);
+          if (nextEnd > CYCLE_SECONDS) {
+            nextEnd = CYCLE_SECONDS;
+            nextStart = roundSec(CYCLE_SECONDS - span);
+          }
+          if (nextStart < 0) {
+            nextStart = 0;
+            nextEnd = roundSec(span);
+          }
+          ch.start = nextStart;
+          ch.end = nextEnd;
+        } else if (dragMode === "start") {
+          ch.start = roundSec(Math.min(origStart + deltaSec, ch.end));
+        } else if (dragMode === "end") {
+          ch.end = roundSec(Math.max(origEnd + deltaSec, ch.start));
+        }
+
+        syncChannelUI(index);
+      });
+
+      const stopDrag = (e) => {
+        if (!dragMode) return;
+        dragMode = null;
+        if (bar.hasPointerCapture(e.pointerId)) {
+          bar.releasePointerCapture(e.pointerId);
+        }
+      };
+
+      bar.addEventListener("pointerup", stopDrag);
+      bar.addEventListener("pointercancel", stopDrag);
+    }
+
+    function buildChannels() {
+      channelsEl.innerHTML = "";
+      state.channels.forEach((ch, idx) => {
+        const color = COLORS[idx % COLORS.length];
+        const card = document.createElement("div");
+        card.className = "channel-card";
+        card.dataset.ch = ch.channel;
+
+        card.innerHTML = `
+          <div class="channel-header">
+            <div class="channel-title">
+              <span class="swatch" style="background:${color}"></span>
+              <span>Kanal ${ch.channel}</span>
+              <span class="perm-badge">Permanent EIN</span>
+            </div>
+            <div class="channel-controls-right">
+              <label class="toggle-label">
+                <input type="checkbox" class="cb-permanent" />
+                <span>Permanent EIN</span>
+              </label>
+              <label class="toggle-label">
+                <input type="checkbox" class="cb-enabled" />
+                <span>Aktiv</span>
+              </label>
+            </div>
+          </div>
+          <div class="timeline-track">
+            <div class="timeline-bar" style="background:${color}"></div>
+          </div>
+          <div class="inputs-row">
+            <span class="time-fields">
+              <label class="field">
+                <span>Start (s):</span>
+                <input type="number" class="inp-start" min="0" max="85.5" step="0.1" />
+              </label>
+              <label class="field" style="margin-left:10px;">
+                <span>Ende (s):</span>
+                <input type="number" class="inp-end" min="0" max="85.5" step="0.1" />
+              </label>
+              <button type="button" class="btn-apply" style="margin-left:10px;">Übernehmen</button>
+            </span>
+            <span class="duration-readout">Dauer: 0,0 s</span>
+          </div>
+        `;
+
+        const enabledCb = card.querySelector(".cb-enabled");
+        const permCb = card.querySelector(".cb-permanent");
+        const startInp = card.querySelector(".inp-start");
+        const endInp = card.querySelector(".inp-end");
+        const applyBtn = card.querySelector(".btn-apply");
+        const bar = card.querySelector(".timeline-bar");
+
+        function applyTimes() {
+          const nextStart = roundSec(startInp.value);
+          const nextEnd = roundSec(endInp.value);
+          if (nextEnd < nextStart) {
+            ch.start = nextStart;
+            ch.end = nextStart;
+            statusEl.textContent = `Kanal ${ch.channel}: Ende lag vor Start – Ende auf ${formatSec(nextStart)} s gesetzt.`;
+          } else {
+            ch.start = nextStart;
+            ch.end = nextEnd;
+            statusEl.textContent = `Kanal ${ch.channel}: ${formatSec(nextStart)} s bis ${formatSec(nextEnd)} s übernommen.`;
+          }
+          syncChannelUI(idx);
+        }
+
+        enabledCb.addEventListener("change", () => {
+          ch.enabled = enabledCb.checked;
+          syncChannelUI(idx);
+        });
+
+        permCb.addEventListener("change", () => {
+          ch.permanent = permCb.checked;
+          syncChannelUI(idx);
+        });
+
+        applyBtn.addEventListener("click", applyTimes);
+
+        [startInp, endInp].forEach((inp) => {
+          inp.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              applyTimes();
+            }
+          });
+        });
+
+        attachBarDrag(bar, idx);
+        channelsEl.appendChild(card);
+        syncChannelUI(idx);
+      });
+    }
+
+    async function apiRequest(path, options) {
+      const res = await fetch(path, { cache: "no-store", ...options });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      return res.json();
+    }
+
+    async function saveConfig(cfg) {
+      return apiRequest("/api/config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(cfg)
+      });
+    }
+
+    async function fetchStatus() {
+      return apiRequest("/api/status");
+    }
+
+    let wasRunning = false;
+
+    async function pollServerOnce() {
+      try {
+        const data = await fetchStatus();
+        if (data && Array.isArray(data.outputs)) {
+          live.elapsedSec = roundSec(data.elapsedSec || 0);
+          live.running = Boolean(data.running);
+          live.di1Active = Boolean(data.di1);
+          for (let i = 0; i < CHANNEL_COUNT; i++) {
+            live.outputs[i] = Boolean(data.outputs[i]);
+          }
+          if (wasRunning && !live.running) {
+            statusEl.textContent = "Zyklus beendet.";
+          }
+          wasRunning = live.running;
+          renderLiveUI(live.running ? "LÄUFT" : "BEREIT / STOPP");
+        }
+      } catch (_) {
+        statusEl.textContent = "Statusabfrage fehlgeschlagen.";
+      }
+    }
+
+    function startAutoPoll() {
+      stopAutoPoll();
+      pollServerOnce();
+      live.pollTimer = setInterval(pollServerOnce, 250);
+    }
+
+    function stopAutoPoll() {
+      if (live.pollTimer) {
+        clearInterval(live.pollTimer);
+        live.pollTimer = null;
+      }
+    }
+
+    document.getElementById("btn-sim-toggle").addEventListener("click", async () => {
+      try {
+        await apiRequest("/api/start", { method: "POST" });
+        const cb = document.getElementById("cb-auto-poll");
+        if (cb && !cb.checked) {
+          cb.checked = true;
+          startAutoPoll();
+        } else {
+          await pollServerOnce();
+        }
+        statusEl.textContent = "Zyklus gestartet.";
+      } catch (err) {
+        statusEl.textContent = `Start fehlgeschlagen: ${err.message}`;
+      }
+    });
+
+    document.getElementById("btn-sim-stop").addEventListener("click", async () => {
+      try {
+        await apiRequest("/api/stop", { method: "POST" });
+        await pollServerOnce();
+        statusEl.textContent = "Zyklus gestoppt.";
+      } catch (err) {
+        statusEl.textContent = `Stopp fehlgeschlagen: ${err.message}`;
+      }
+    });
+
+    document.getElementById("cb-auto-poll").addEventListener("change", (e) => {
+      if (e.target.checked) {
+        startAutoPoll();
+        statusEl.textContent = "Auto-Update aktiv.";
+      } else {
+        stopAutoPoll();
+        statusEl.textContent = "Auto-Update aus.";
+      }
+    });
+
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      state = cloneDefaultState();
+      buildChannels();
+      applyLiveOutputs(0.0, false, false);
+      statusEl.textContent = "Zurückgesetzt (noch nicht gespeichert).";
+    });
+
+    document.getElementById("btn-toggle-json").addEventListener("click", () => {
+      jsonOutEl.classList.toggle("visible");
+      if (jsonOutEl.classList.contains("visible")) {
+        jsonOutEl.textContent = JSON.stringify(state, null, 2);
+      }
+    });
+
+    document.getElementById("btn-save").addEventListener("click", async () => {
+      try {
+        const snapshot = {
+          channels: state.channels.map((c) => ({ ...c }))
+        };
+        const saved = await saveConfig(snapshot);
+        if (Array.isArray(saved.channels)) {
+          saved.channels.forEach((c, i) => {
+            state.channels[i].enabled = Boolean(c.enabled);
+            state.channels[i].permanent = Boolean(c.permanent);
+            state.channels[i].start = roundSec(c.start);
+            state.channels[i].end = roundSec(c.end);
+          });
+          buildChannels();
+        }
+        if (jsonOutEl.classList.contains("visible")) {
+          jsonOutEl.textContent = JSON.stringify(state, null, 2);
+        }
+        applyLiveOutputs(live.elapsedSec, live.running, live.di1Active);
+        statusEl.textContent = `Auf dem Gerät gespeichert (${new Date().toLocaleTimeString("de-DE")}).`;
+      } catch (err) {
+        statusEl.textContent = `Speichern fehlgeschlagen: ${err.message}`;
+      }
+    });
+
+    async function loadInitialConfig() {
+      try {
+        const cfg = await apiRequest("/api/config");
+        if (Array.isArray(cfg.channels)) {
+          cfg.channels.forEach((c, i) => {
+            if (state.channels[i]) {
+              state.channels[i].enabled = Boolean(c.enabled);
+              state.channels[i].permanent = Boolean(c.permanent);
+              state.channels[i].start = roundSec(c.start);
+              state.channels[i].end = roundSec(c.end);
+            }
+          });
+          buildChannels();
+          applyLiveOutputs(0.0, false, false);
+          statusEl.textContent = "Konfiguration vom Gerät geladen.";
+        }
+      } catch (_) {
+        statusEl.textContent = "Gerät nicht erreichbar – Konfiguration nicht geladen.";
+      }
+    }
+
+    buildIoGrid();
+    buildRuler();
+    buildChannels();
+    applyLiveOutputs(0.0, false, false);
+    loadInitialConfig();
+  </script>
+</body>
+</html>

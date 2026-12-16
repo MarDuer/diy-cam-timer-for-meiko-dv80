@@ -8,6 +8,7 @@
 node_modules/
 .cache/
 docs/
+data/
 *.md
 mise.local.toml
 uv.lock

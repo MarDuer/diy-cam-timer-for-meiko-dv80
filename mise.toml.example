@@ -110,6 +110,18 @@ run = "uv run pio run -e esp32dev"
 description = "Compile and flash the firmware to the connected ESP32"
 run = "uv run pio run -e esp32dev --target upload"
 
+[tasks."fw:uploadfs"]
+description = "Upload the web page (data/) to the ESP32 over USB"
+run = "uv run pio run -e esp32dev --target uploadfs"
+
+[tasks."fw:uploadfs:ota"]
+description = "Upload the web page (data/) to the ESP32 over Wi-Fi (OTA)"
+run = "uv run pio run -e esp32dev-ota --target uploadfs"
+
+[tasks."sim:web"]
+description = "Run the web interface simulator on this PC (http://127.0.0.1:8080)"
+run = "uv run python tools/simulator/server.py"
+
 [tasks."fw:ota"]
 description = "Compile and upload the firmware over Wi-Fi to cam-timer.local"
 run = "uv run pio run -e esp32dev-ota --target upload"

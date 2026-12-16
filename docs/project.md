@@ -25,7 +25,8 @@ Last update: 2026-12-16 (firmware skeleton added).
 | Area | State |
 |---|---|
 | Python environment | one `.venv` and `uv.lock`; PlatformIO 6.2.0, commitizen, Ruff, Zensical |
-| Firmware | PlatformIO project in the root (`platformio.ini`, `src/`): board `esp32dev`, framework Arduino. Wi-Fi setup via access point (WiFiManager), status page at `cam-timer.local`, OTA updates over Wi-Fi. No timer logic yet |
+| Firmware | PlatformIO project in the root: board `esp32dev`, Arduino. Wi-Fi setup via access point (WiFiManager), OTA updates, configuration web page with password, 85.5 s cycle started via web interface, channel configuration stored in flash. Outputs are not wired to GPIOs yet |
+| Web simulator | `tools/simulator/server.py` (`mise run sim:web`) serves the same page and API on the PC |
 | Tools | ruff, markdownlint, shellcheck, shfmt, prettier, commitizen |
 | mise tasks | `mise run` without a task lists them |
 | Agent files | `AGENTS.md` (authoritative), `CLAUDE.md` (pointer) |
@@ -44,6 +45,10 @@ removed as well, because no Python code exists yet that they would check.
 | Hardware pins | The GPIO pins for the 4 channels and the switching hardware (relay or optocoupler) are not defined |
 | Simple passwords | The setup access point and OTA use the password `password` (`src/main.cpp`), which is deliberately simple and must be changed before the board is used anywhere it can be reached by others |
 | Setup access point test | The board was erased to test the setup access point; the test on a phone is still open |
+| Access point without home Wi-Fi | Not implemented. The ESP32 can run as access point and client at the same time (the access point then uses the router's channel); to decide: always on or switchable |
+| Output GPIOs | The channel outputs are computed but not driven; pins depend on the hardware design |
+| Start input | GPIO 27 (active LOW) reserved, not wired |
+| Web password change | Planned: change the password via the web interface |
 | Test setup for the timer logic | Not decided: a PlatformIO `native` environment would run the timer logic on the PC without the board |
 | CI for the firmware | The GitHub and GitLab checks do not build the firmware yet |
 | Template vs. project | The docs still describe the repository as a generic template; to be rewritten for this project |

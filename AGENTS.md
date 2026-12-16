@@ -94,6 +94,9 @@ mise run docs:serve        # documentation website (http://127.0.0.1:8000)
 mise run fw:build          # compile the firmware (PlatformIO)
 mise run fw:upload         # compile and flash the connected ESP32 over USB
 mise run fw:ota            # compile and flash the ESP32 over Wi-Fi (OTA)
+mise run fw:uploadfs      # upload the web page (data/) over USB
+mise run fw:uploadfs:ota  # upload the web page over Wi-Fi
+mise run sim:web          # web interface simulator on the PC (127.0.0.1:8080)
 mise run fw:monitor        # serial output of the ESP32
 mise run fw:clean          # remove firmware build output (.pio/)
 ```
@@ -140,8 +143,9 @@ deliberate confirmation — ask the user if in doubt.
 ├── pyproject.toml         Python tooling: Ruff, PlatformIO, commitizen, Zensical
 ├── uv.lock                exact versions (versioned)
 ├── platformio.ini         firmware configuration (board esp32dev, Arduino)
-├── src/
-│   └── main.cpp           firmware source (placeholder for now)
+├── src/                   firmware: main.cpp, cycle.*, settings.*, web.*
+├── data/index.html        configuration web page (stored on the board)
+├── tools/simulator/       Python simulator of the web interface
 ├── scripts/
 │   ├── check-template.sh  compares mise.toml with its template
 │   ├── check-nav.sh       checks that every docs page is in zensical nav
