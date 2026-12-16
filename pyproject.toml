@@ -1,13 +1,9 @@
-# Root of the uv workspace.
+# Python tooling for the repository: scripts, commit messages, documentation
+# site and PlatformIO (ESP32 firmware build, upload and monitor).
 #
-# Each application lives under apps/<name>/ with its own pyproject.toml and
-# becomes part of the same virtual environment through the entry in
-# [tool.uv.workspace].members. That gives exactly one .venv, exactly one
-# uv.lock and no duplicated dependencies.
-#
+# One virtual environment (.venv) and one lock file (uv.lock) for all of it.
 # Development tools live in [dependency-groups].dev, not in
-# [project.dependencies]: they are not shipped when the package is installed,
-# but are always present locally.
+# [project.dependencies]: nothing here is installed as a package.
 
 [project]
 name = "ai-uv-workspace"
@@ -15,17 +11,16 @@ version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = []
 
-[tool.uv.workspace]
-members = ["apps/*"]
+[tool.uv]
+# This is a tool environment, not a distributable package.
+package = false
 
 [dependency-groups]
 dev = [
-  "pytest>=8",
-  # pytest-xdist provides --looponfail (mise run test:watch) and -n for
-  # parallel runs.
-  "pytest-xdist>=3",
   "ruff>=0.6",
-  "mypy>=1.11",
+  # PlatformIO: `pio run`, `pio test`, `pio device monitor`. Used by the
+  # firmware tasks in mise.toml.
+  "platformio>=6",
   # Static site generator for docs/, the successor to Material for MkDocs by
   # the same team. Pre-1.0, so the version is pinned: config compatibility and
   # link validation are verified at 0.0.72 and should not drift silently.
@@ -45,24 +40,12 @@ update_changelog_on_bump = false
 # Only check commits; bumping the version stays a deliberate manual step.
 annotated_tag = false
 
-# --- Ruff: linter and formatter ---------------------------------------------
+# --- Ruff: linter and formatter for Python scripts ---------------------------
 [tool.ruff]
 line-length = 88
 target-version = "py312"
-src = ["apps/*/src", "apps/*/tests"]
 
 [tool.ruff.lint]
 # E/W  pycodestyle      F  pyflakes        I    isort
 # UP   pyupgrade        B  bugbear         SIM  simplify
 select = ["E", "W", "F", "I", "UP", "B", "SIM"]
-
-# --- pytest ------------------------------------------------------------------
-[tool.pytest.ini_options]
-testpaths = ["apps"]
-addopts = "-ra"
-
-# --- mypy --------------------------------------------------------------------
-[tool.mypy]
-python_version = "3.12"
-strict = true
-warn_unused_ignores = true

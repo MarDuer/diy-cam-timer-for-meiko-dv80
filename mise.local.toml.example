@@ -8,9 +8,6 @@
 # Layout: mise.toml contains no secrets. Everything secret lives here.
 
 [env]
-# Generate with:  openssl rand -base64 24
-LANGFLOW_SUPERUSER_PASSWORD = { value = "", redact = true }
-
 # OpenRouter key. The same value is needed for both variables: Claude Code
 # talks to OpenRouter via ANTHROPIC_BASE_URL and only accepts the key as
 # ANTHROPIC_AUTH_TOKEN.
@@ -19,15 +16,3 @@ LANGFLOW_SUPERUSER_PASSWORD = { value = "", redact = true }
 # nothing: `mise env` still shows the plaintext.
 OPENROUTER_API_KEY = { value = "", redact = true }
 ANTHROPIC_AUTH_TOKEN = { value = "", redact = true }
-
-# --- Machine-specific (overrides the defaults in mise.toml) ----------------
-
-# LAN access: 0.0.0.0 opens the port to the whole network, 127.0.0.1 local only.
-BIND_ADDR = "127.0.0.1"
-
-# Must name the address you use in the browser — otherwise login does not work
-# (cookies).
-LANGFLOW_CORS_ORIGINS = "http://localhost:7860,http://127.0.0.1:7860"
-
-# Internal targets for flows. Your own LAN belongs here, not in mise.toml.
-LANGFLOW_SSRF_ALLOWED_HOSTS = "localhost,127.0.0.1"

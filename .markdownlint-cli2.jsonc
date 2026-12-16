@@ -3,5 +3,5 @@
 // the VS Code extension. This file only adds glob patterns and exclusions.
 {
   "globs": ["**/*.md"],
-  "ignores": [".venv/**", ".docker-ws/**", "node_modules/**"],
+  "ignores": [".venv/**", ".pio/**", ".docker-ws/**", "node_modules/**"],
 }

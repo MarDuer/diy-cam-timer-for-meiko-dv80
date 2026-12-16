@@ -1,9 +1,6 @@
 name: lint
 
-# Checks Python, documentation and shell scripts. Deliberately starts no
-# container: Docker is available on GitHub-hosted runners, but the Langflow
-# image is ~800 MB and startup takes ~60 s — disproportionate for a check.
-# The container is verified locally, see AGENTS.md.
+# Checks Python, documentation and shell scripts.
 
 on:
   push:
@@ -37,16 +34,10 @@ jobs:
       # change without an updated lock file then surfaces immediately instead
       # of resolving silently.
       - name: Set up Python environment
-        run: uv sync --all-packages --frozen
-
-      - name: Tests
-        run: mise run test
+        run: uv sync --frozen
 
       - name: Check Python
         run: mise run lint:py
-
-      - name: Check types
-        run: mise run typecheck
 
       - name: Check Python formatting
         run: mise run format:py:check

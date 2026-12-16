@@ -191,4 +191,3 @@ short-lived token is easier to rotate.
 
 - [Configuration](configuration.md) — the server side of ports and URLs
 - [Operations](operations.md) — backups and the runner
-- [Troubleshooting](../langflow/troubleshooting.md#login-fails-but-the-page-loads) — unrelated, but the same shape of problem

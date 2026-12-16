@@ -9,57 +9,46 @@ for the rules.
 
 ## Mission
 
-A **template repo as a working environment for AI-assisted development of
-various applications**. It is cloned per application and equipped so that an
-agent can work without preparation: tools, tests, lint, CI, rules and
-documentation conventions are all in place.
+An **ESP32 replacement for the electromechanical cam timer** of a MEIKO DV 80
+hood-type commercial dishwasher. The original timer runs an 85-second cycle
+with 4 channels; the firmware reproduces that program on an ESP32. The
+firmware is built with **PlatformIO**.
 
-The benchmark is not "minimal" but **"the agent feels at home"**: it should
-not have to set up an environment before it can write code.
-
-## Guiding decision: generous first, then prune
-
-This is the central instruction and explains why the repo ships more than any
-single small project needs.
-
-1. **Now:** build in everything useful and try it out. Better one component
-   too many than one missing when the next project comes along.
-2. **For a concrete project:** delete whatever is not needed. Do not comment
-   it out, do not leave a "maybe later" — remove it.
-
-To make pruning easy, each component stands on its own: applications live
-under `apps/*` (no central register), tools hang off individual mise tasks.
-The pruning list is in
-[Development](development.md#what-the-template-deliberately-includes).
-
-**Not** part of the mission: being an application project. There is no
-production code; `apps/example/` only shows the structure.
+The repository also carries the tooling around the firmware: a Python
+environment (PlatformIO, scripts, commit messages, documentation), lint and
+formatting checks, CI, and the documentation website.
 
 ## Status
 
-Last rebuild: 2026-10-25, commit `244fb9a`.
+Last update: 2026-12-16 (firmware skeleton added).
 
 | Area | State |
 |---|---|
-| Python baseline | uv workspace, `apps/*`, one `.venv`, one `uv.lock` |
-| Rust | Declared in `mise.toml`, used by nothing yet — a prune candidate |
-| Tools | ruff, pytest (+ xdist), mypy strict, markdownlint, shellcheck, shfmt, prettier |
-| mise tasks | 27 tasks; `mise run` without a task lists them |
+| Python environment | one `.venv` and `uv.lock`; PlatformIO 6.2.0, commitizen, Ruff, Zensical |
+| Firmware | PlatformIO project in the root (`platformio.ini`, `src/`): board `esp32dev`, framework Arduino. Wi-Fi setup via access point (WiFiManager), status page at `cam-timer.local`, OTA updates over Wi-Fi. No timer logic yet |
+| Tools | ruff, markdownlint, shellcheck, shfmt, prettier, commitizen |
+| mise tasks | `mise run` without a task lists them |
 | Agent files | `AGENTS.md` (authoritative), `CLAUDE.md` (pointer) |
-| Claude Code | `.claude/settings.json` (versioned): permissions for secrets, `.docker-ws/`, commits |
-| CI | `.github/workflows/lint.yml`, uses `mise.toml.example` |
-| Docs | `docs/` following its own conventions, Langflow as an example; `mise run nav:check` enforces complete navigation |
-| Langflow | Example service, data in `.docker-ws/` (not versioned) |
+| Claude Code | `.claude/settings.json` (versioned): permissions for secrets, commits |
+| CI | `.github/workflows/lint.yml`, uses `mise.toml.example`; GitLab smoke job in `.gitlab-ci.yml` |
+| Docs | `docs/`, GitLab hosting documented under `docs/gitlab/`; `mise run nav:check` enforces complete navigation |
 
-Everything above is verified: `mise run check` passes without errors.
+Removed in the last rebuild: Langflow (Docker service and its documentation),
+the example Python application and the Rust toolchain. Pytest and mypy were
+removed as well, because no Python code exists yet that they would check.
 
 ## Open
 
 | Item | Why it is open |
 |---|---|
-| `.vscode/settings.json` | Excluded via `.gitignore` — recommendations currently do not reach the template |
-| Remote and template flag | Remote `origin` points at GitLab (`gitlab-lan:markus/ai-uv-workspace.git`), not GitHub. The GitHub template flag therefore does not apply; `gh` is not installed |
-| No concrete application project | Only `apps/example/` so far; the first real use case is missing |
+| Hardware pins | The GPIO pins for the 4 channels and the switching hardware (relay or optocoupler) are not defined |
+| Simple passwords | The setup access point and OTA use the password `password` (`src/main.cpp`), which is deliberately simple and must be changed before the board is used anywhere it can be reached by others |
+| Setup access point test | The board was erased to test the setup access point; the test on a phone is still open |
+| Test setup for the timer logic | Not decided: a PlatformIO `native` environment would run the timer logic on the PC without the board |
+| CI for the firmware | The GitHub and GitLab checks do not build the firmware yet |
+| Template vs. project | The docs still describe the repository as a generic template; to be rewritten for this project |
+| Secrets | `mise.local.toml` still holds the former Langflow values; the OpenRouter key is the only one in use |
+| `.docker-ws/` | Former Langflow workspace; ignored, not present in this checkout. Keep ignored until its state is known |
 | License | Marked "not determined" in `README.md` |
 
 ## Deliberately not introduced
@@ -88,22 +77,17 @@ auto-mode classifier as self-modification. Every skill would have to be
 created by hand, which makes a collection of them expensive to maintain and to
 keep in sync with `docs/`.
 
-Kept for a later attempt: a skill for **pruning this template for a concrete
-project**. That step touches `mise.toml`, `pyproject.toml`, `docs/`,
-`scripts/`, `AGENTS.md` and `.github/` at once, happens once per project, and
-is covered by no check.
-
 ## Rules for new sessions
 
 - Before changes: read [AGENTS.md](agents.md) — it contains the environment,
   hard rules and pitfalls.
-- Update this page after larger rebuilds. It describes the current state;
+- Update this page after larger changes. It describes the current state;
   stale statements here are misleading.
-- Never read or print secrets (`mise.local.toml`, `.docker-ws/`).
+- Never read or print secrets (`mise.local.toml`).
 - No commit and no push without a request.
 
 ## Related pages
 
-- [Development](development.md) — workspace and tools
+- [Development](development.md) — Python environment and tools
 - [Conventions](conventions.md) — how these docs are structured
 - [AGENTS.md](agents.md) — working instructions for agents

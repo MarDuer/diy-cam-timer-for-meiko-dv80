@@ -41,14 +41,6 @@ nav = [
     { "Client access" = "gitlab/client-access.md" },
     { "Operations" = "gitlab/operations.md" },
   ] },
-  { "Langflow" = [
-    { "Overview" = "langflow/overview.md" },
-    { "Getting started" = "langflow/getting-started.md" },
-    { "Configuration" = "langflow/configuration.md" },
-    { "Operations" = "langflow/operations.md" },
-    { "Troubleshooting" = "langflow/troubleshooting.md" },
-    { "Decisions" = "langflow/decisions.md" },
-  ] },
 ]
 
 [project.theme]

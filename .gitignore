@@ -1,7 +1,8 @@
-# Langflow workspace: database, secrets, user data
+# Former Langflow workspace (database, secret key, user data). No longer used;
+# kept ignored in case a copy still exists on a machine. Do not delete blindly.
 .docker-ws/
 
-# Local configuration WITH secrets (OpenRouter key, Langflow password).
+# Local configuration WITH secrets (OpenRouter key, etc.).
 # Loaded automatically by mise, takes precedence over mise.toml and must
 # never be committed. Template: mise.local.toml.example
 mise.local.toml
@@ -11,16 +12,15 @@ mise.local.toml
 # secrets and is versionable. Secrets belong exclusively in mise.local.toml.
 .mise.toml.swp
 
+# PlatformIO build output (firmware)
+.pio/
+
 # Python
 .venv/
 __pycache__/
 *.py[cod]
 *.egg-info/
-.pytest_cache/
 .ruff_cache/
-.mypy_cache/
-.coverage
-htmlcov/
 
 # uv.lock is versioned: it pins the exact installed versions and makes
 # builds reproducible. Do not add it to .gitignore.

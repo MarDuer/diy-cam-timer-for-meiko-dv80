@@ -27,9 +27,9 @@ Not every component needs all six pages. Create what is needed —
 
 - **Project pages** live directly under `docs/`: `index.md`, `project.md`,
   `development.md`, `requirements.md`, `checks.md`, `conventions.md`. They
-  describe the workspace itself.
+  describe the project itself.
 - **Components** get a directory: `docs/<component>/` with the pages from the
-  tree above. `langflow/` is the current example.
+  tree above. `gitlab/` is the current example.
 
 ## Rules
 
@@ -105,5 +105,4 @@ that needs to be shown here.
 ## Related pages
 
 - [Overview](index.md)
-- [Langflow overview](langflow/overview.md)
 - [Mission and status](project.md)

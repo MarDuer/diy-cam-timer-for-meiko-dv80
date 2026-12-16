@@ -11,10 +11,6 @@ shfmt = "3.14.1"
 "npm:markdownlint-cli2" = "0.18.1"
 "npm:prettier" = "3.9.10"
 
-# Not used by any task or check yet. Present so a component that needs a
-# native toolchain works without setup; remove it when nothing does.
-rust = "1.99.1"
-
 [hooks]
 enter = "mise run hooks:install"
 
@@ -25,9 +21,9 @@ enter = "mise run hooks:install"
 #
 # Only values that apply to everyone checking out the project belong here.
 
-DEFAULT_LLM_MODEL = "openrouter/deepseek/deepseek-v4.1-flash-1017"
+# DEFAULT_LLM_MODEL = "openrouter/deepseek/deepseek-v4.1-flash-1017"
 
-ANTHROPIC_BASE_URL = "https://openrouter.ai/api"
+# ANTHROPIC_BASE_URL = "https://openrouter.ai/api"
 
 # OPENROUTER_API_KEY and ANTHROPIC_AUTH_TOKEN live in mise.local.toml.
 # Both need the same key; Claude Code only accepts it via ANTHROPIC_BASE_URL
@@ -35,83 +31,22 @@ ANTHROPIC_BASE_URL = "https://openrouter.ai/api"
 
 # IMPORTANT: the regular API variable MUST be set to an empty string,
 # otherwise Claude Code tries to talk to the Anthropic servers directly!
-ANTHROPIC_API_KEY = ""
+# ANTHROPIC_API_KEY = ""
 
 # Creates a classic .venv folder quickly in the background via uv.
 _.python.venv = { path = ".venv", create = true }
 
 # ---------------------------------------------------------------------------
-# Langflow (Docker) — working directory: .docker-ws/langflow-ws
-# ---------------------------------------------------------------------------
-
-# Superuser for the Langflow login.
-LANGFLOW_SUPERUSER = "langflow"
-# The password lives in mise.local.toml, generated with:
-#   openssl rand -base64 24
-# Without a password the script refuses to start.
-
-# Set to 0.0.0.0 for LAN access; 127.0.0.1 = local only.
-# Machine-specific — the active value lives in mise.local.toml. The default
-# here is the safe variant for everyone checking out the project.
-BIND_ADDR = "127.0.0.1"
-
-# SSRF protection: internal targets that flows (API Request, Web Search, URL)
-# may reach. Comma-separated: exact hostnames, IPs, CIDR ranges, "*.domain".
-# Without an entry Langflow blocks all private addresses.
-# Machine-specific — your own LAN and services belong in mise.local.toml.
-# Only what applies on every machine belongs here.
-LANGFLOW_SSRF_ALLOWED_HOSTS = "localhost,127.0.0.1"
-
-# Allowed browser origins. Required because Langflow disables credentials when
-# a wildcard is combined with credentials (login cookies would stop working).
-# Machine-specific — your own LAN address belongs in mise.local.toml.
-LANGFLOW_CORS_ORIGINS = "http://localhost:7860,http://127.0.0.1:7860"
-
-[tasks.langflow]
-description = "Start the Langflow container"
-run = "./scripts/langflow.sh start"
-
-[tasks."langflow:stop"]
-description = "Stop and remove the Langflow container"
-run = "./scripts/langflow.sh stop"
-
-[tasks."langflow:logs"]
-description = "Show Langflow logs (follows; '-- --no-follow' for a snapshot)"
-run = "./scripts/langflow.sh logs"
-
-[tasks."langflow:status"]
-description = "Show status and health of the Langflow container"
-run = "./scripts/langflow.sh status"
-
-[tasks."langflow:shell"]
-description = "Open a shell in the running Langflow container"
-run = "./scripts/langflow.sh shell"
-
-# ---------------------------------------------------------------------------
-# Checks: lint, format, syntax
+# Python (uv: one .venv and uv.lock for scripts and the tools below)
 # ---------------------------------------------------------------------------
 
 [tasks.default]
 description = "List all available tasks"
 run = "mise tasks ls"
 
-# ---------------------------------------------------------------------------
-# Python (uv workspace, apps under apps/*)
-# ---------------------------------------------------------------------------
-
 [tasks."py:sync"]
-description = "Install/update dependencies (uv sync)"
-run = "uv sync --all-packages"
-
-[tasks.test]
-description = "Run tests (pytest)"
-depends = ["py:sync"]
-run = "uv run pytest"
-
-[tasks."test:watch"]
-description = "Re-run tests on every change"
-depends = ["py:sync"]
-run = "uv run pytest --looponfail"
+description = "Install/update Python dependencies (uv sync)"
+run = "uv sync"
 
 [tasks."lint:py"]
 description = "Check Python (ruff check)"
@@ -155,9 +90,29 @@ run = "./scripts/check-commits.sh"
 description = "Install the git hooks (also runs on entering the directory)"
 run = "./scripts/install-hooks.sh"
 
-[tasks.typecheck]
-description = "Check types (mypy, strict)"
-run = "uv run mypy apps"
+# ---------------------------------------------------------------------------
+# Firmware (PlatformIO, configuration in platformio.ini, sources in src/)
+# ---------------------------------------------------------------------------
+
+[tasks."fw:build"]
+description = "Compile the firmware for the ESP32 (pio run)"
+run = "uv run pio run -e esp32dev"
+
+[tasks."fw:upload"]
+description = "Compile and flash the firmware to the connected ESP32"
+run = "uv run pio run -e esp32dev --target upload"
+
+[tasks."fw:ota"]
+description = "Compile and upload the firmware over Wi-Fi to cam-timer.local"
+run = "uv run pio run -e esp32dev-ota --target upload"
+
+[tasks."fw:monitor"]
+description = "Show the serial output of the ESP32 (Ctrl+C to exit)"
+run = "uv run pio device monitor"
+
+[tasks."fw:clean"]
+description = "Remove firmware build output (.pio/)"
+run = "uv run pio run --target clean"
 
 # ---------------------------------------------------------------------------
 # Checks: Markdown, shell, syntax
@@ -209,7 +164,7 @@ run = "prettier --check ."
 
 [tasks.check]
 description = "All checks without changing anything (CI-ready)"
-depends = ["lint", "typecheck", "format:check", "format:py:check", "format:data:check", "template:check", "nav:check", "exec:check", "docs:build:check"]
+depends = ["lint", "format:check", "format:py:check", "format:data:check", "template:check", "nav:check", "exec:check", "docs:build:check"]
 
 [tasks.fix]
 description = "Fix everything that can be fixed automatically, then format"

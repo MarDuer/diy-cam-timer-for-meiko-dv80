@@ -13,19 +13,14 @@
       "Read(./.docker-ws/**)",
       "Bash(rm ./.docker-ws/**)",
       "Bash(git commit:*)",
-      "Bash(git push:*)",
-      "Bash(mise run langflow:*)"
+      "Bash(git push:*)"
     ],
     "allow": [
       "Bash(mise run check)",
-      "Bash(mise run test)",
-      "Bash(mise run typecheck)",
       "Bash(mise run lint:py)",
       "Bash(mise run lint:md)",
       "Bash(mise run format:py:check)",
       "Bash(mise run docs:build:check)",
-      "Bash(mise run langflow:status)",
-      "Bash(mise run langflow:logs:*)",
       "Bash(git status:*)",
       "Bash(git diff:*)",
       "Bash(git log:*)"

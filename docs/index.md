@@ -1,4 +1,4 @@
-# Documentation — ai-uv-workspace
+# Documentation — diy-cam-timer-for-meiko-dv80
 
 Central overview of all documentation in this project.
 
@@ -7,9 +7,9 @@ Central overview of all documentation in this project.
 ### Project
 
 - [Mission and status](project.md) — Why this repo exists, where it stands, what is open
-- [Development](development.md) — Workspace, applications, tools
+- [Development](development.md) — Python environment, PlatformIO, tools
 - [Requirements](requirements.md) — Required tools, versions, setup
-- [Checks and formatting](checks.md) — Lint, tests, formatting, CI
+- [Checks and formatting](checks.md) — Lint, formatting, documentation build, CI
 - [Conventions](conventions.md) — Structure, extension and style of these docs
 - [AGENTS.md](agents.md) — Environment and rules for AI agents
 
@@ -17,8 +17,6 @@ Central overview of all documentation in this project.
 
 - [GitLab](gitlab/overview.md) — Hosting environment for this repository:
   setup, configuration, client access, operations
-- [Langflow](langflow/overview.md) — Example of a service in a container:
-  architecture, configuration, operations, troubleshooting, decisions
 
 ## Quick access
 
@@ -26,13 +24,10 @@ Central overview of all documentation in this project.
 |---|---|
 | Know what we are working on | [Mission and status](project.md) |
 | Set up the project | [Requirements](requirements.md) |
-| Add an application | [Development](development.md#adding-an-application) |
+| Run Python scripts or PlatformIO | [Development](development.md) |
 | Check before committing | [Checks and formatting](checks.md) |
-| Start Langflow | [Getting started](langflow/getting-started.md#starting) |
 | Connect to GitLab | [Client access](gitlab/client-access.md) |
 | Back up GitLab | [Operations](gitlab/operations.md#backup) |
-| Solve a problem | [Troubleshooting](langflow/troubleshooting.md) |
-| Understand why it is built this way | [Decisions](langflow/decisions.md) |
 
 ## Layout
 
@@ -41,23 +36,16 @@ docs/
 ├── index.md          ← this file
 ├── project.md        ← mission, status, open items
 ├── agents.md         ← pointer to AGENTS.md in the repository root
-├── development.md    ← workspace and tools
+├── development.md    ← Python environment and tools
 ├── requirements.md   ← system requirements
-├── checks.md         ← lint, tests, formatting, CI
+├── checks.md         ← lint, formatting, documentation build, CI
 ├── conventions.md    ← how the docs are maintained
-├── gitlab/           ← hosting environment for this repository
-│   ├── overview.md
-│   ├── getting-started.md
-│   ├── configuration.md
-│   ├── client-access.md
-│   └── operations.md
-└── langflow/         ← one directory per component
+└── gitlab/           ← hosting environment for this repository
     ├── overview.md
     ├── getting-started.md
     ├── configuration.md
-    ├── operations.md
-    ├── troubleshooting.md
-    └── decisions.md
+    ├── client-access.md
+    └── operations.md
 ```
 
 New components get their own directory under `docs/` and are linked here

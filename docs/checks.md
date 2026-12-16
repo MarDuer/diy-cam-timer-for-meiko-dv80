@@ -10,14 +10,12 @@ versions.
 
 All are pinned in `mise.toml` and installed by `mise install`. The versions
 are in the template `mise.toml.example` and are the reference for CI. Python
-tools (ruff, pytest, mypy) come from `[dependency-groups].dev` in the root
+tools (ruff, commitizen, zensical) come from `[dependency-groups].dev` in the root
 `pyproject.toml`.
 
 | Tool | Version | Purpose |
 |---|---|---|
 | [ruff](https://docs.astral.sh/ruff/) | ≥ 0.6 | Python linter and formatter |
-| [pytest](https://pytest.org/) | ≥ 8 | Tests |
-| [mypy](https://mypy-lang.org/) | ≥ 1.11 | Type checking (strict) |
 | [markdownlint-cli2](https://github.com/DavidAnson/markdownlint-cli2) | 0.18.1 | Markdown style |
 | [shellcheck](https://www.shellcheck.net/) | 0.11.0 | Errors in shell scripts |
 | [shfmt](https://github.com/mvdan/sh) | 3.14.1 | Script formatting |
@@ -37,8 +35,6 @@ a hook, typically, where it is easy to miss.
 |---|---|
 | `mise run check` | Check everything, change nothing — identical to CI |
 | `mise run lint` | Check Python, Markdown, shell, syntax |
-| `mise run test` | Run tests |
-| `mise run typecheck` | Check types |
 | `mise run fix` | Fix and format everything possible |
 | `mise run lint:py` | Check Python only (ruff check) |
 | `mise run lint:py:fix` | Fix Python issues automatically |
@@ -68,8 +64,8 @@ as one of them fails. `mise run check` bundles everything CI checks.
 
 ## Configuration
 
-- **`pyproject.toml`** — Ruff (line length, rules), pytest (test paths) and
-  mypy (`strict = true`) in a single file.
+- **`pyproject.toml`** — Ruff (line length, rules) and commitizen in a single
+  file.
 - **`.markdownlint.json`** — the Markdown rules. Also read by the VS Code
   extension `davidanson.vscode-markdownlint`, so editor and CI report the
   same.
@@ -204,14 +200,10 @@ the website.
 manually. It installs the tools via `jdx/mise-action` from `mise.toml` — the
 file is versioned and contains no secrets.
 
-CI starts **no container**. The image is ~800 MB and startup takes ~60 seconds;
-for a check that is disproportionate. Whether Langflow starts is verified
-locally ([Operations](langflow/operations.md)).
-
 ## What is not checked here
 
-- **Docker behavior** — needs a running daemon; locally via
-  `mise run langflow:status`.
+- **Firmware** — no PlatformIO build or test runs in CI yet. Local checks
+  will be added once the firmware project exists.
 - **Links to external websites** — `zensical build --strict` checks relative
   links and anchors within `docs/`, not whether `https://…` targets are
   reachable.
@@ -227,7 +219,6 @@ locally ([Operations](langflow/operations.md)).
 
 ## Related pages
 
-- [Development](development.md) — workspace and tools
+- [Development](development.md) — Python environment and tools
 - [Requirements](requirements.md)
 - [Conventions](conventions.md)
-- [Operations](langflow/operations.md)
