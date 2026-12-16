@@ -79,34 +79,36 @@ cable. `mise run fw:ota` builds the environment `esp32dev-ota` in
 The firmware that first contains OTA support must be flashed over USB
 (`mise run fw:upload`). If the board is in setup mode, OTA is not available.
 
-### Wi-Fi setup and status page
+### Network: access point and home Wi-Fi
 
-The firmware uses the [WiFiManager](https://github.com/tzapu/WiFiManager)
-library (`lib_deps` in `platformio.ini`, version pinned).
+The board always runs its own access point and, when stored, connects to the
+home Wi-Fi as a client. Both work at the same time.
 
-**First start (no Wi-Fi stored):** the board opens the access point
-`CamTimer-Setup`, WPA2 password `password` (`kSetupApPassword` in
-`src/main.cpp`). Connect a phone or computer to it, open
-`http://192.168.4.1`, choose the home Wi-Fi and enter its password. The
-credentials are stored on the board, and the board restarts into the
-connected mode.
+| Network | Name | Password | Address |
+|---|---|---|---|
+| Access point (always on) | `CamTimer` | `password` (`kApPassword` in `src/network.cpp`) | `http://192.168.4.1` |
+| Home Wi-Fi (client) | entered on the page | entered on the page | `http://cam-timer.local` or the address in the serial output |
 
-**Normal operation:** the board connects to the stored network. The status
-page is at `http://cam-timer.local` (mDNS) or at the IP address shown in the
-serial output (`mise run fw:monitor`). It shows the Wi-Fi name, the IP
-address and the uptime.
+**Access point without a router:** connect a phone or computer to `CamTimer`
+and open `http://192.168.4.1`. The configuration page works without the home
+network.
 
-**Erasing the Wi-Fi:** either hold the BOOT button (GPIO 0) for 3 seconds, or
-press "Forget Wi-Fi and restart setup" on the status page. The board restarts
-into setup mode.
+**Home Wi-Fi:** on the configuration page, section "WLAN", enter the network
+name and password and press "Verbinden". The credentials are stored on the
+board and used at every start. "WLAN vergessen" erases them; the access point
+stays on.
 
-The board's own setup page is only reachable while the setup access point is
-up. Once connected, the Wi-Fi settings are not shown again.
+**Erasing the home Wi-Fi by hardware:** hold the BOOT button (GPIO 0) for
+3 seconds.
+
+The access point uses the radio channel of the home router when both are
+connected (ESP32 limitation).
 
 ### Configuration web page
 
 The page `data/index.html` is stored on the board in LittleFS. It is served at
-`http://cam-timer.local` after login (user `admin`, password `password`).
+`http://192.168.4.1` (access point) and at `http://cam-timer.local` (home
+network), after login (user `admin`, password `password`).
 
 | Endpoint | Method | Purpose |
 |---|---|---|
@@ -116,6 +118,9 @@ The page `data/index.html` is stored on the board in LittleFS. It is served at
 | `/api/status` | GET | Running state, elapsed time, outputs |
 | `/api/start` | POST | Start the 85.5 s cycle (until the start input is wired) |
 | `/api/stop` | POST | Stop the cycle |
+| `/api/wifi` | GET | Access point and home Wi-Fi status |
+| `/api/wifi` | POST | Connect to a home Wi-Fi (`ssid`, `password`), stored on the board |
+| `/api/wifi/forget` | POST | Erase the stored home Wi-Fi |
 
 Times are in seconds with one decimal, 0.0 to 85.5. Eight channels are
 prepared; not all have to be used. Saved channel times and enabled flags are

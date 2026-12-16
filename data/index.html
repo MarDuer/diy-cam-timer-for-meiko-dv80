@@ -477,6 +477,34 @@
     pre.json-out.visible {
       display: block;
     }
+
+    .wifi-form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .wifi-form label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.86rem;
+    }
+
+    .wifi-form input {
+      width: 240px;
+      padding: 6px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    .wifi-info {
+      font-size: 0.9rem;
+      color: var(--text);
+    }
   </style>
 </head>
 <body>
@@ -527,6 +555,25 @@
       </div>
 
       <pre class="json-out" id="json-out"></pre>
+    </section>
+    <section class="panel">
+      <div class="panel-top">
+        <h2>WLAN</h2>
+      </div>
+      <div class="wifi-info" id="ap-info">Zugangspunkt: wird geladen …</div>
+      <div class="wifi-info" id="wifi-status">Heimnetz-WLAN: wird geladen …</div>
+      <div class="wifi-form">
+        <label>Netzwerkname (SSID)
+          <input type="text" id="wifi-ssid" maxlength="32" autocomplete="off" />
+        </label>
+        <label>Passwort
+          <input type="password" id="wifi-pass" maxlength="63" autocomplete="off" />
+        </label>
+        <div class="actions">
+          <button type="button" class="btn primary" id="btn-wifi-connect">Verbinden</button>
+          <button type="button" class="btn" id="btn-wifi-forget">WLAN vergessen</button>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -1047,10 +1094,62 @@
       }
     }
 
+    function renderWifi(w) {
+      const sta = w.sta || {};
+      const ap = w.ap || {};
+      document.getElementById("ap-info").textContent =
+        `Zugangspunkt: „${ap.ssid || "CamTimer"}“ (Passwort wie Zugang), IP ${ap.ip || "192.168.4.1"}`;
+      document.getElementById("wifi-status").textContent = sta.connected
+        ? `Heimnetz-WLAN: verbunden mit „${sta.ssid}“, IP ${sta.ip}`
+        : "Heimnetz-WLAN: nicht verbunden";
+    }
+
+    async function loadWifi() {
+      try {
+        renderWifi(await apiRequest("/api/wifi"));
+      } catch (_) {
+        document.getElementById("wifi-status").textContent = "WLAN-Status nicht verfügbar.";
+      }
+    }
+
+    document.getElementById("btn-wifi-connect").addEventListener("click", async () => {
+      const ssid = document.getElementById("wifi-ssid").value.trim();
+      const password = document.getElementById("wifi-pass").value;
+      if (!ssid) {
+        statusEl.textContent = "Bitte einen Netzwerknamen eingeben.";
+        return;
+      }
+      try {
+        renderWifi(await apiRequest("/api/wifi", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ssid, password })
+        }));
+        statusEl.textContent = `Verbinde mit „${ssid}“ …`;
+        for (let i = 0; i < 6; i++) {
+          await new Promise((r) => setTimeout(r, 1500));
+          await loadWifi();
+        }
+        document.getElementById("wifi-pass").value = "";
+      } catch (err) {
+        statusEl.textContent = `WLAN-Verbindung fehlgeschlagen: ${err.message}`;
+      }
+    });
+
+    document.getElementById("btn-wifi-forget").addEventListener("click", async () => {
+      try {
+        renderWifi(await apiRequest("/api/wifi/forget", { method: "POST" }));
+        statusEl.textContent = "Heimnetz-WLAN vergessen. Der Zugangspunkt bleibt aktiv.";
+      } catch (err) {
+        statusEl.textContent = `WLAN vergessen fehlgeschlagen: ${err.message}`;
+      }
+    });
+
     buildIoGrid();
     buildRuler();
     buildChannels();
     applyLiveOutputs(0.0, false, false);
+    loadWifi();
     loadInitialConfig();
   </script>
 </body>

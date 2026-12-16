@@ -25,7 +25,7 @@ Last update: 2026-12-16 (firmware skeleton added).
 | Area | State |
 |---|---|
 | Python environment | one `.venv` and `uv.lock`; PlatformIO 6.2.0, commitizen, Ruff, Zensical |
-| Firmware | PlatformIO project in the root: board `esp32dev`, Arduino. Wi-Fi setup via access point (WiFiManager), OTA updates, configuration web page with password, 85.5 s cycle started via web interface, channel configuration stored in flash. Outputs are not wired to GPIOs yet |
+| Firmware | PlatformIO project in the root: board `esp32dev`, Arduino. access point and home Wi-Fi (configured on the web page), OTA updates, configuration web page with password, 85.5 s cycle started via web interface, channel configuration stored in flash. Outputs are not wired to GPIOs yet |
 | Web simulator | `tools/simulator/server.py` (`mise run sim:web`) serves the same page and API on the PC |
 | Tools | ruff, markdownlint, shellcheck, shfmt, prettier, commitizen |
 | mise tasks | `mise run` without a task lists them |
@@ -45,7 +45,7 @@ removed as well, because no Python code exists yet that they would check.
 | Hardware pins | The GPIO pins for the 4 channels and the switching hardware (relay or optocoupler) are not defined |
 | Simple passwords | The setup access point and OTA use the password `password` (`src/main.cpp`), which is deliberately simple and must be changed before the board is used anywhere it can be reached by others |
 | Setup access point test | The board was erased to test the setup access point; the test on a phone is still open |
-| Access point without home Wi-Fi | Not implemented. The ESP32 can run as access point and client at the same time (the access point then uses the router's channel); to decide: always on or switchable |
+| Access point | Always on (`CamTimer`, password `password`), next to the home Wi-Fi. The access point uses the router's channel when both are connected. Switchable from the web page: not decided |
 | Output GPIOs | The channel outputs are computed but not driven; pins depend on the hardware design |
 | Start input | GPIO 27 (active LOW) reserved, not wired |
 | Web password change | Planned: change the password via the web interface |

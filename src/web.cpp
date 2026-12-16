@@ -4,6 +4,7 @@
 #include <LittleFS.h>
 #include <WebServer.h>
 
+#include "network.h"
 #include "settings.h"
 
 namespace {
@@ -161,6 +162,55 @@ void handleStop() {
   sendJson(200, doc);
 }
 
+void writeWifi(JsonDocument& doc) {
+  NetworkStatus status = networkStatus();
+  JsonObject ap = doc["ap"].to<JsonObject>();
+  ap["ssid"] = status.apName;
+  ap["ip"] = status.apIp;
+  JsonObject sta = doc["sta"].to<JsonObject>();
+  sta["connected"] = status.staConnected;
+  sta["ssid"] = status.staSsid;
+  sta["ip"] = status.staIp;
+}
+
+void handleGetWifi() {
+  if (!requireAuth()) return;
+  JsonDocument doc;
+  writeWifi(doc);
+  sendJson(200, doc);
+}
+
+void handlePostWifi() {
+  if (!requireAuth()) return;
+  JsonDocument in;
+  if (deserializeJson(in, server.arg("plain"))) {
+    sendError(400, "invalid JSON");
+    return;
+  }
+  String ssid = in["ssid"] | "";
+  String password = in["password"] | "";
+  if (ssid.isEmpty() || ssid.length() > 32) {
+    sendError(400, "network name must have 1 to 32 characters");
+    return;
+  }
+  if (password.length() > 63) {
+    sendError(400, "password must have at most 63 characters");
+    return;
+  }
+  networkConnect(ssid, password);
+  JsonDocument doc;
+  writeWifi(doc);
+  sendJson(200, doc);
+}
+
+void handleForgetWifi() {
+  if (!requireAuth()) return;
+  networkForget();
+  JsonDocument doc;
+  writeWifi(doc);
+  sendJson(200, doc);
+}
+
 void handleNotFound() {
   if (!requireAuth()) return;
   sendError(404, "not found");
@@ -181,6 +231,9 @@ void webBegin(TimerState& timerState) {
   server.on("/api/status", HTTP_GET, handleGetStatus);
   server.on("/api/start", HTTP_POST, handleStart);
   server.on("/api/stop", HTTP_POST, handleStop);
+  server.on("/api/wifi", HTTP_GET, handleGetWifi);
+  server.on("/api/wifi", HTTP_POST, handlePostWifi);
+  server.on("/api/wifi/forget", HTTP_POST, handleForgetWifi);
   server.onNotFound(handleNotFound);
   server.begin();
 }

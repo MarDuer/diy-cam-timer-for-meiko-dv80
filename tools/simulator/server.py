@@ -27,6 +27,9 @@ CYCLE_DECI_SEC = 855
 WEB_USER = "admin"
 WEB_PASSWORD = "password"
 PAGE_PATH = Path(__file__).resolve().parents[2] / "data" / "index.html"
+AP_NAME = "CamTimer"
+AP_IP = "192.168.4.1"
+SIM_STA_IP = "192.168.0.100"  # simulated address of the home network
 MSG_CHANNEL_FIELDS = "each channel needs enabled, permanent, start and end"
 MSG_RANGE = "start and end must be between 0 and 85.5 seconds"
 
@@ -57,6 +60,7 @@ class Simulator:
     def __init__(self) -> None:
         self.lock = threading.Lock()
         self.channels = [Channel() for _ in range(CHANNEL_COUNT)]
+        self.sta_ssid: str | None = None
         self._start_s: float | None = None
         self._frozen_ds = 0
 
@@ -97,6 +101,32 @@ class Simulator:
                 "di1": False,
                 "outputs": [channel_on(c, elapsed, running) for c in self.channels],
             }
+
+    def wifi(self) -> dict:
+        with self.lock:
+            return self._wifi_locked()
+
+    def _wifi_locked(self) -> dict:
+        connected = self.sta_ssid is not None
+        return {
+            "ap": {"ssid": AP_NAME, "ip": AP_IP},
+            "sta": {
+                "connected": connected,
+                "ssid": self.sta_ssid or "",
+                "ip": SIM_STA_IP if connected else "",
+            },
+        }
+
+    def connect_wifi(self, ssid: str) -> dict:
+        """Simulates a successful connection and stores the network name."""
+        with self.lock:
+            self.sta_ssid = ssid
+            return self._wifi_locked()
+
+    def forget_wifi(self) -> dict:
+        with self.lock:
+            self.sta_ssid = None
+            return self._wifi_locked()
 
     def config(self) -> dict:
         with self.lock:
@@ -200,6 +230,8 @@ class Handler(BaseHTTPRequestHandler):
             self._json(200, self.sim.config())
         elif self.path == "/api/status":
             self._json(200, self.sim.status())
+        elif self.path == "/api/wifi":
+            self._json(200, self.sim.wifi())
         else:
             self._json(404, {"error": "not found"})
 
@@ -218,6 +250,16 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/api/stop":
             self.sim.stop()
             return self._json(200, self.sim.status())
+        if self.path == "/api/wifi":
+            body = self._read_json()
+            ssid = body.get("ssid") if isinstance(body, dict) else None
+            if not isinstance(ssid, str) or not 1 <= len(ssid) <= 32:
+                return self._json(
+                    400, {"error": "network name must have 1 to 32 characters"}
+                )
+            return self._json(200, self.sim.connect_wifi(ssid))
+        if self.path == "/api/wifi/forget":
+            return self._json(200, self.sim.forget_wifi())
         self._json(404, {"error": "not found"})
 
 
