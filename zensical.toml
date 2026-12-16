@@ -30,6 +30,7 @@ nav = [
   { "Overview" = "index.md" },
   { "Mission and status" = "project.md" },
   { "Development" = "development.md" },
+  { "Hardware" = "hardware.md" },
   { "Requirements" = "requirements.md" },
   { "Checks and formatting" = "checks.md" },
   { "Conventions" = "conventions.md" },

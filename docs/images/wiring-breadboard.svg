@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="800" viewBox="0 0 1000 800" font-family="Helvetica, Arial, sans-serif">
+  <rect width="1000" height="800" fill="#ffffff"/>
+  <text x="500" y="40" text-anchor="middle" font-size="22" font-weight="bold" fill="#0f172a">Breadboard wiring test: ESP32 DevKit</text>
+
+  <!-- ESP32 DevKit block -->
+  <rect x="60" y="70" width="220" height="640" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+  <text x="170" y="98" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f172a">ESP32 DevKit</text>
+
+  <!-- Channel rows: y positions -->
+  <g font-size="14" fill="#0f172a">
+    <text x="265" y="125" text-anchor="end">GPIO 16</text>
+    <text x="265" y="180" text-anchor="end">GPIO 17</text>
+    <text x="265" y="235" text-anchor="end">GPIO 18</text>
+    <text x="265" y="290" text-anchor="end">GPIO 19</text>
+    <text x="265" y="345" text-anchor="end">GPIO 21</text>
+    <text x="265" y="400" text-anchor="end">GPIO 22</text>
+    <text x="265" y="455" text-anchor="end">GPIO 23</text>
+    <text x="265" y="510" text-anchor="end">GPIO 25</text>
+    <text x="265" y="617" text-anchor="end">GPIO 27</text>
+  </g>
+
+  <!-- GND bus -->
+  <line x1="660" y1="120" x2="660" y2="690" stroke="#0f172a" stroke-width="2"/>
+
+  <g stroke="#0f172a" stroke-width="2" fill="none">
+    <!-- channel 1..8 -->
+    <g id="ch1">
+      <line x1="280" y1="120" x2="385" y2="120"/>
+      <rect x="385" y="111" width="70" height="18" fill="#ffffff"/>
+      <line x1="455" y1="120" x2="540" y2="120"/>
+      <polygon points="540,107 540,133 566,120" fill="#fef08a"/>
+      <line x1="568" y1="107" x2="568" y2="133"/>
+      <line x1="568" y1="120" x2="660" y2="120"/>
+    </g>
+  </g>
+
+  <!-- remaining channels: same circuit, placed at each row -->
+  <g stroke="#0f172a" stroke-width="2" fill="none">
+    <line x1="280" y1="175" x2="385" y2="175"/><rect x="385" y="166" width="70" height="18" fill="#ffffff"/><line x1="455" y1="175" x2="540" y2="175"/><polygon points="540,162 540,188 566,175" fill="#fef08a"/><line x1="568" y1="162" x2="568" y2="188"/><line x1="568" y1="175" x2="660" y2="175"/>
+    <line x1="280" y1="230" x2="385" y2="230"/><rect x="385" y="221" width="70" height="18" fill="#ffffff"/><line x1="455" y1="230" x2="540" y2="230"/><polygon points="540,217 540,243 566,230" fill="#fef08a"/><line x1="568" y1="217" x2="568" y2="243"/><line x1="568" y1="230" x2="660" y2="230"/>
+    <line x1="280" y1="285" x2="385" y2="285"/><rect x="385" y="276" width="70" height="18" fill="#ffffff"/><line x1="455" y1="285" x2="540" y2="285"/><polygon points="540,272 540,298 566,285" fill="#fef08a"/><line x1="568" y1="272" x2="568" y2="298"/><line x1="568" y1="285" x2="660" y2="285"/>
+    <line x1="280" y1="340" x2="385" y2="340"/><rect x="385" y="331" width="70" height="18" fill="#ffffff"/><line x1="455" y1="340" x2="540" y2="340"/><polygon points="540,327 540,353 566,340" fill="#fef08a"/><line x1="568" y1="327" x2="568" y2="353"/><line x1="568" y1="340" x2="660" y2="340"/>
+    <line x1="280" y1="395" x2="385" y2="395"/><rect x="385" y="386" width="70" height="18" fill="#ffffff"/><line x1="455" y1="395" x2="540" y2="395"/><polygon points="540,382 540,408 566,395" fill="#fef08a"/><line x1="568" y1="382" x2="568" y2="408"/><line x1="568" y1="395" x2="660" y2="395"/>
+    <line x1="280" y1="450" x2="385" y2="450"/><rect x="385" y="441" width="70" height="18" fill="#ffffff"/><line x1="455" y1="450" x2="540" y2="450"/><polygon points="540,437 540,463 566,450" fill="#fef08a"/><line x1="568" y1="437" x2="568" y2="463"/><line x1="568" y1="450" x2="660" y2="450"/>
+    <line x1="280" y1="505" x2="385" y2="505"/><rect x="385" y="496" width="70" height="18" fill="#ffffff"/><line x1="455" y1="505" x2="540" y2="505"/><polygon points="540,492 540,518 566,505" fill="#fef08a"/><line x1="568" y1="492" x2="568" y2="518"/><line x1="568" y1="505" x2="660" y2="505"/>
+  </g>
+
+  <!-- Channel labels and resistor values -->
+  <g font-size="13" fill="#334155">
+    <text x="420" y="106" text-anchor="middle">330 Ω</text>
+    <text x="420" y="161" text-anchor="middle">330 Ω</text>
+    <text x="420" y="216" text-anchor="middle">330 Ω</text>
+    <text x="420" y="271" text-anchor="middle">330 Ω</text>
+    <text x="420" y="326" text-anchor="middle">330 Ω</text>
+    <text x="420" y="381" text-anchor="middle">330 Ω</text>
+    <text x="420" y="436" text-anchor="middle">330 Ω</text>
+    <text x="420" y="491" text-anchor="middle">330 Ω</text>
+    <text x="700" y="125">Channel 1 · LED</text>
+    <text x="700" y="180">Channel 2 · LED</text>
+    <text x="700" y="235">Channel 3 · LED</text>
+    <text x="700" y="290">Channel 4 · LED</text>
+    <text x="700" y="345">Channel 5 · LED</text>
+    <text x="700" y="400">Channel 6 · LED</text>
+    <text x="700" y="455">Channel 7 · LED</text>
+    <text x="700" y="510">Channel 8 · LED</text>
+  </g>
+
+  <!-- Start input: internal pull-up inside the ESP32, button to GND -->
+  <g stroke="#0f172a" stroke-width="2" fill="none">
+    <line x1="180" y1="625" x2="390" y2="625"/>
+    <line x1="180" y1="611" x2="180" y2="625"/>
+    <rect x="172" y="575" width="16" height="36" fill="#ffffff"/>
+    <line x1="180" y1="575" x2="180" y2="556"/>
+    <line x1="390" y1="625" x2="450" y2="603"/>
+    <circle cx="390" cy="625" r="3" fill="#0f172a"/>
+    <circle cx="455" cy="625" r="3" fill="#0f172a"/>
+    <line x1="455" y1="625" x2="660" y2="625"/>
+  </g>
+  <g font-size="13" fill="#334155">
+    <text x="180" y="552" text-anchor="middle">3V3</text>
+    <text x="180" y="532" text-anchor="middle">internal pull-up</text>
+    <text x="420" y="660" text-anchor="middle">Start button</text>
+  </g>
+  <text x="700" y="630" font-size="13" fill="#334155">Start input (active LOW)</text>
+
+  <!-- GND symbol -->
+  <g stroke="#0f172a" stroke-width="2">
+    <line x1="660" y1="690" x2="660" y2="700"/>
+    <line x1="640" y1="700" x2="680" y2="700"/>
+    <line x1="648" y1="708" x2="672" y2="708"/>
+    <line x1="656" y1="716" x2="664" y2="716"/>
+  </g>
+  <text x="692" y="714" font-size="14" font-weight="bold" fill="#0f172a">GND</text>
+
+  <!-- Legend -->
+  <text x="60" y="770" font-size="13" fill="#334155">Each channel output drives one LED through a 330 Ω series resistor. The pin positions on the board are not shown; check them against the DevKit pinout.</text>
+</svg>

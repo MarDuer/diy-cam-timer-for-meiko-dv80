@@ -94,5 +94,6 @@ keep in sync with `docs/`.
 ## Related pages
 
 - [Development](development.md) — Python environment and tools
+- [Hardware](hardware.md) — boards, pins, output design
 - [Conventions](conventions.md) — how these docs are structured
 - [AGENTS.md](agents.md) — working instructions for agents
