@@ -56,12 +56,13 @@ void writeStatus(JsonDocument& doc) {
   uint16_t elapsed = state->cycle.elapsedDs(now);
 
   doc["running"] = running;
+  doc["paused"] = state->cycle.paused();
   doc["elapsedSec"] = elapsed / 10.0f;
   doc["cycleSec"] = kCycleSeconds;
   doc["di1"] = state->startInputActive;
   JsonArray outputs = doc["outputs"].to<JsonArray>();
   for (uint8_t i = 0; i < kChannelCount; i++) {
-    outputs.add(channelOn(state->channels[i], elapsed, running));
+    outputs.add(channelOn(state->channels[i], elapsed, state->cycle.active()));
   }
 }
 
@@ -211,6 +212,30 @@ void handleForgetWifi() {
   sendJson(200, doc);
 }
 
+void handlePause() {
+  if (!requireAuth()) return;
+  state->cycle.pause(millis());
+  JsonDocument doc;
+  writeStatus(doc);
+  sendJson(200, doc);
+}
+
+void handleReset() {
+  if (!requireAuth()) return;
+  state->cycle.reset();
+  JsonDocument doc;
+  writeStatus(doc);
+  sendJson(200, doc);
+}
+
+void handleResume() {
+  if (!requireAuth()) return;
+  state->cycle.resume(millis());
+  JsonDocument doc;
+  writeStatus(doc);
+  sendJson(200, doc);
+}
+
 void handleNotFound() {
   if (!requireAuth()) return;
   sendError(404, "not found");
@@ -231,6 +256,9 @@ void webBegin(TimerState& timerState) {
   server.on("/api/status", HTTP_GET, handleGetStatus);
   server.on("/api/start", HTTP_POST, handleStart);
   server.on("/api/stop", HTTP_POST, handleStop);
+  server.on("/api/pause", HTTP_POST, handlePause);
+  server.on("/api/resume", HTTP_POST, handleResume);
+  server.on("/api/reset", HTTP_POST, handleReset);
   server.on("/api/wifi", HTTP_GET, handleGetWifi);
   server.on("/api/wifi", HTTP_POST, handlePostWifi);
   server.on("/api/wifi/forget", HTTP_POST, handleForgetWifi);

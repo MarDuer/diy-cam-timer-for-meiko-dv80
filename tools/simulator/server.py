@@ -62,24 +62,33 @@ class Simulator:
         self.channels = [Channel() for _ in range(CHANNEL_COUNT)]
         self.sta_ssid: str | None = None
         self._start_s: float | None = None
+        self._paused_at: float | None = None
+        self._paused_total = 0.0
         self._frozen_ds = 0
+
+    def _active(self) -> bool:
+        return self._start_s is not None and self._paused_at is None
 
     def _elapsed_ds(self) -> int:
         if self._start_s is None:
             return self._frozen_ds
-        ds = int((time.monotonic() - self._start_s) * 10)
-        return min(ds, CYCLE_DECI_SEC)
+        reference = self._paused_at if self._paused_at is not None else time.monotonic()
+        ds = int((reference - self._start_s - self._paused_total) * 10)
+        return min(max(ds, 0), CYCLE_DECI_SEC)
 
     def _update(self) -> None:
-        if self._start_s is not None and self._elapsed_ds() >= CYCLE_DECI_SEC:
+        if self._active() and self._elapsed_ds() >= CYCLE_DECI_SEC:
             self._frozen_ds = CYCLE_DECI_SEC
             self._start_s = None
+            self._paused_at = None
 
     def start(self) -> None:
         with self.lock:
             self._update()
             if self._start_s is None:
                 self._start_s = time.monotonic()
+                self._paused_at = None
+                self._paused_total = 0.0
                 self._frozen_ds = 0
 
     def stop(self) -> None:
@@ -88,18 +97,41 @@ class Simulator:
             if self._start_s is not None:
                 self._frozen_ds = self._elapsed_ds()
                 self._start_s = None
+                self._paused_at = None
+
+    def pause(self) -> None:
+        with self.lock:
+            self._update()
+            if self._active():
+                self._paused_at = time.monotonic()
+
+    def reset(self) -> None:
+        with self.lock:
+            self._start_s = None
+            self._paused_at = None
+            self._paused_total = 0.0
+            self._frozen_ds = 0
+
+    def resume(self) -> None:
+        with self.lock:
+            if self._start_s is not None and self._paused_at is not None:
+                self._paused_total += time.monotonic() - self._paused_at
+                self._paused_at = None
 
     def status(self) -> dict:
         with self.lock:
             self._update()
             running = self._start_s is not None
+            paused = running and self._paused_at is not None
             elapsed = self._elapsed_ds()
+            active = self._active()
             return {
                 "running": running,
+                "paused": paused,
                 "elapsedSec": elapsed / 10,
                 "cycleSec": CYCLE_DECI_SEC / 10,
                 "di1": False,
-                "outputs": [channel_on(c, elapsed, running) for c in self.channels],
+                "outputs": [channel_on(c, elapsed, active) for c in self.channels],
             }
 
     def wifi(self) -> dict:
@@ -249,6 +281,15 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, self.sim.status())
         if self.path == "/api/stop":
             self.sim.stop()
+            return self._json(200, self.sim.status())
+        if self.path == "/api/pause":
+            self.sim.pause()
+            return self._json(200, self.sim.status())
+        if self.path == "/api/reset":
+            self.sim.reset()
+            return self._json(200, self.sim.status())
+        if self.path == "/api/resume":
+            self.sim.resume()
             return self._json(200, self.sim.status())
         if self.path == "/api/wifi":
             body = self._read_json()

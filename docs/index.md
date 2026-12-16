@@ -9,6 +9,7 @@ Central overview of all documentation in this project.
 - [Mission and status](project.md) — Why this repo exists, where it stands, what is open
 - [Development](development.md) — Python environment, PlatformIO, tools
 - [Hardware](hardware.md) — Boards, GPIO pins, output design
+- [MEIKO DV 80](meiko-dv80.md) — The dishwasher, sources and open questions
 - [Requirements](requirements.md) — Required tools, versions, setup
 - [Checks and formatting](checks.md) — Lint, formatting, documentation build, CI
 - [Conventions](conventions.md) — Structure, extension and style of these docs
@@ -39,6 +40,7 @@ docs/
 ├── agents.md         ← pointer to AGENTS.md in the repository root
 ├── development.md    ← Python environment and tools
 ├── hardware.md       ← boards, GPIO pins, output design
+├── meiko-dv80.md     ← the dishwasher, sources, open questions
 ├── requirements.md   ← system requirements
 ├── checks.md         ← lint, formatting, documentation build, CI
 ├── conventions.md    ← how the docs are maintained

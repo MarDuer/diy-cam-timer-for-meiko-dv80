@@ -118,6 +118,9 @@ network), after login (user `admin`, password `password`).
 | `/api/status` | GET | Running state, elapsed time, outputs |
 | `/api/start` | POST | Start the 85.5 s cycle (until the start input is wired) |
 | `/api/stop` | POST | Stop the cycle |
+| `/api/pause` | POST | Pause the cycle: cycle time and outputs freeze |
+| `/api/resume` | POST | Continue a paused cycle from the same point |
+| `/api/reset` | POST | Stop the cycle and set the cycle time back to 0.0 s |
 | `/api/wifi` | GET | Access point and home Wi-Fi status |
 | `/api/wifi` | POST | Connect to a home Wi-Fi (`ssid`, `password`), stored on the board |
 | `/api/wifi/forget` | POST | Erase the stored home Wi-Fi |
@@ -127,7 +130,10 @@ prepared; not all have to be used. Saved channel times and enabled flags are
 stored in the board's flash and survive a restart. The permanent flag is not
 stored: all outputs are off after power-up.
 
-The cycle runs 85.5 s and then stops. The start input is GPIO 27 (active
+The cycle runs 85.5 s and then stops. Pause freezes the cycle time and all
+outputs; resume continues from the same point. Paused time is not counted.
+Reset stops the cycle and sets the time back to 0.0 s. Planned: the handle
+will only pause the cycle, not reset it. The start input is GPIO 27 (active
 LOW, pull-up, not wired yet).
 
 **Uploading the page:** `mise run fw:uploadfs` over USB, or

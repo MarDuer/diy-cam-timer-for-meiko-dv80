@@ -28,8 +28,11 @@ channel outputs are driven. Pins marked "planned" are not wired yet.
 | Wi-Fi reset | 0 | input, pull-up | in use | BOOT button, hold 3 s to erase the Wi-Fi settings |
 | Status LED | 2 | output | in use | On-board LED, blinks once per second |
 
-Channels 1 to 8 match the eight channels in the configuration. The pins are
-a proposal; change them in one place when the wiring is decided.
+The timer uses three of the eight channels: cleaning agent, wash cycle and
+rinse aid (see [MEIKO DV 80](meiko-dv80.md)). The other five channels are
+prepared but disabled. The eight pins in the table are the breadboard test
+and the prepared configuration; the pins are a proposal and change in one
+place when the wiring is decided.
 
 **Pins deliberately not used for outputs:**
 

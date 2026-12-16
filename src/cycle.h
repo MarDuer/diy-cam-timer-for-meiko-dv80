@@ -18,8 +18,9 @@ struct Channel {
 };
 
 // True when the output of a channel should be on at time tDs (tenths of a
-// second into the cycle) for the given cycle state.
-bool channelOn(const Channel& ch, uint16_t tDs, bool cycleRunning);
+// second into the cycle). cycleActive is true while the cycle runs and is not
+// paused.
+bool channelOn(const Channel& ch, uint16_t tDs, bool cycleActive);
 
 class Cycle {
  public:
@@ -27,15 +28,27 @@ class Cycle {
   void start(uint32_t nowMs);
   // Stops the cycle and freezes the elapsed time.
   void stop(uint32_t nowMs);
+  // Freezes the cycle time and the outputs. Ignored when not running.
+  void pause(uint32_t nowMs);
+  // Continues a paused cycle from the same point.
+  void resume(uint32_t nowMs);
   // Ends the cycle by itself after kCycleDeciSec.
   void update(uint32_t nowMs);
+  // Stops the cycle and sets the cycle time back to zero.
+  void reset();
 
   bool running() const { return running_; }
+  bool paused() const { return paused_; }
+  // Running and not paused: the cycle time advances and outputs follow it.
+  bool active() const { return running_ && !paused_; }
   uint16_t elapsedDs(uint32_t nowMs) const;
 
  private:
   bool running_ = false;
+  bool paused_ = false;
   uint32_t startMs_ = 0;
+  uint32_t pausedAtMs_ = 0;
+  uint32_t pausedTotalMs_ = 0;
   uint16_t frozenDs_ = 0;
 };
 

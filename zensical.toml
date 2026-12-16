@@ -31,6 +31,7 @@ nav = [
   { "Mission and status" = "project.md" },
   { "Development" = "development.md" },
   { "Hardware" = "hardware.md" },
+  { "MEIKO DV 80" = "meiko-dv80.md" },
   { "Requirements" = "requirements.md" },
   { "Checks and formatting" = "checks.md" },
   { "Conventions" = "conventions.md" },

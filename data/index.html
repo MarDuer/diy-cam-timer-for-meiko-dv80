@@ -523,7 +523,10 @@
         </div>
         <div class="actions">
           <button type="button" class="btn primary" id="btn-sim-toggle">Testlauf starten</button>
+          <button type="button" class="btn" id="btn-sim-pause">Pause</button>
+          <button type="button" class="btn" id="btn-sim-resume">Weiter</button>
           <button type="button" class="btn" id="btn-sim-stop">Stoppen</button>
+          <button type="button" class="btn" id="btn-sim-reset">Zyklus zurücksetzen</button>
           <label class="toggle-label" style="margin-left:6px; font-size:0.86rem;">
             <input type="checkbox" id="cb-auto-poll" />
             <span>Auto-Update</span>
@@ -978,7 +981,11 @@
             statusEl.textContent = "Zyklus beendet.";
           }
           wasRunning = live.running;
-          renderLiveUI(live.running ? "LÄUFT" : "BEREIT / STOPP");
+          let label = "BEREIT / STOPP";
+          if (live.running) {
+            label = data.paused ? "PAUSE" : "LÄUFT";
+          }
+          renderLiveUI(label);
         }
       } catch (_) {
         statusEl.textContent = "Statusabfrage fehlgeschlagen.";
@@ -1011,6 +1018,36 @@
         statusEl.textContent = "Zyklus gestartet.";
       } catch (err) {
         statusEl.textContent = `Start fehlgeschlagen: ${err.message}`;
+      }
+    });
+
+    document.getElementById("btn-sim-pause").addEventListener("click", async () => {
+      try {
+        await apiRequest("/api/pause", { method: "POST" });
+        await pollServerOnce();
+        statusEl.textContent = "Zyklus pausiert.";
+      } catch (err) {
+        statusEl.textContent = `Pause fehlgeschlagen: ${err.message}`;
+      }
+    });
+
+    document.getElementById("btn-sim-resume").addEventListener("click", async () => {
+      try {
+        await apiRequest("/api/resume", { method: "POST" });
+        await pollServerOnce();
+        statusEl.textContent = "Zyklus fortgesetzt.";
+      } catch (err) {
+        statusEl.textContent = `Weiter fehlgeschlagen: ${err.message}`;
+      }
+    });
+
+    document.getElementById("btn-sim-reset").addEventListener("click", async () => {
+      try {
+        await apiRequest("/api/reset", { method: "POST" });
+        await pollServerOnce();
+        statusEl.textContent = "Zyklus zurückgesetzt (Zeit 0,0 s).";
+      } catch (err) {
+        statusEl.textContent = `Zurücksetzen fehlgeschlagen: ${err.message}`;
       }
     });
 
