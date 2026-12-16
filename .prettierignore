@@ -1,0 +1,12 @@
+# Prettier formats JSON, JSONC and YAML. Markdown is handled by
+# markdownlint-cli2 with its own rules (docs/checks.md) — running both would
+# let them disagree. Generated and local directories are out of scope.
+.venv/
+.docker-ws/
+.site/
+node_modules/
+.cache/
+docs/
+*.md
+mise.local.toml
+uv.lock

@@ -1,0 +1,68 @@
+# Root of the uv workspace.
+#
+# Each application lives under apps/<name>/ with its own pyproject.toml and
+# becomes part of the same virtual environment through the entry in
+# [tool.uv.workspace].members. That gives exactly one .venv, exactly one
+# uv.lock and no duplicated dependencies.
+#
+# Development tools live in [dependency-groups].dev, not in
+# [project.dependencies]: they are not shipped when the package is installed,
+# but are always present locally.
+
+[project]
+name = "ai-uv-workspace"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.uv.workspace]
+members = ["apps/*"]
+
+[dependency-groups]
+dev = [
+  "pytest>=8",
+  # pytest-xdist provides --looponfail (mise run test:watch) and -n for
+  # parallel runs.
+  "pytest-xdist>=3",
+  "ruff>=0.6",
+  "mypy>=1.11",
+  # Static site generator for docs/, the successor to Material for MkDocs by
+  # the same team. Pre-1.0, so the version is pinned: config compatibility and
+  # link validation are verified at 0.0.72 and should not drift silently.
+  "zensical==0.0.72",
+  # Conventional Commits: `cz commit` writes the message, `cz check` validates
+  # it. The history already follows the format, so this makes the rule
+  # explicit instead of relying on habit.
+  "commitizen>=4.19.3",
+]
+
+# --- Commitizen: commit message format ---------------------------------------
+[tool.commitizen]
+name = "cz_conventional_commits"
+version = "0.1.0"
+tag_format = "v$version"
+update_changelog_on_bump = false
+# Only check commits; bumping the version stays a deliberate manual step.
+annotated_tag = false
+
+# --- Ruff: linter and formatter ---------------------------------------------
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+src = ["apps/*/src", "apps/*/tests"]
+
+[tool.ruff.lint]
+# E/W  pycodestyle      F  pyflakes        I    isort
+# UP   pyupgrade        B  bugbear         SIM  simplify
+select = ["E", "W", "F", "I", "UP", "B", "SIM"]
+
+# --- pytest ------------------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths = ["apps"]
+addopts = "-ra"
+
+# --- mypy --------------------------------------------------------------------
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unused_ignores = true

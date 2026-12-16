@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(./mise.local.toml)",
+      "Bash(cat mise.local.toml:*)",
+      "Bash(head mise.local.toml:*)",
+      "Bash(tail mise.local.toml:*)",
+      "Bash(git add mise.local.toml:*)",
+      "Bash(mise env:*)"
+    ],
+    "ask": [
+      "Read(./.docker-ws/**)",
+      "Bash(rm ./.docker-ws/**)",
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(mise run langflow:*)"
+    ],
+    "allow": [
+      "Bash(mise run check)",
+      "Bash(mise run test)",
+      "Bash(mise run typecheck)",
+      "Bash(mise run lint:py)",
+      "Bash(mise run lint:md)",
+      "Bash(mise run format:py:check)",
+      "Bash(mise run docs:build:check)",
+      "Bash(mise run langflow:status)",
+      "Bash(mise run langflow:logs:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "recommendations": [
+    "charliermarsh.ruff",
+    "davidanson.vscode-markdownlint",
+    "editorconfig.editorconfig",
+    "esbenp.prettier-vscode",
+    "johnpapa.vscode-peacock",
+    "mermaidchart.vscode-mermaid-chart",
+    "mhutchie.git-graph",
+    "ms-vscode-remote.vscode-remote-extensionpack",
+    "pkief.material-icon-theme",
+    "timonwong.shellcheck",
+    "wayou.vscode-todo-highlight",
+    "hverlin.mise-vscode"
+  ]
+}

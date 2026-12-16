@@ -1,0 +1,49 @@
+# Langflow workspace: database, secrets, user data
+.docker-ws/
+
+# Local configuration WITH secrets (OpenRouter key, Langflow password).
+# Loaded automatically by mise, takes precedence over mise.toml and must
+# never be committed. Template: mise.local.toml.example
+mise.local.toml
+.mise.local.toml.swp
+
+# mise.toml is deliberately NOT excluded: since the split it contains no
+# secrets and is versionable. Secrets belong exclusively in mise.local.toml.
+.mise.toml.swp
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# uv.lock is versioned: it pins the exact installed versions and makes
+# builds reproducible. Do not add it to .gitignore.
+
+# Documentation site output (mise run docs:build). Generated from docs/ and
+# can be rebuilt at any time — including by `mise run check`, because Zensical
+# requires site_dir to be inside the project root.
+.site/
+
+# Local agent settings (personal permissions, traces)
+.claude/settings.local.json
+.claude/todos/
+.claude/projects/
+.claude/shell-snapshots/
+
+# Editor / OS
+# .vscode/settings.json and extensions.json are versioned on purpose: they
+# carry the shared format-on-save and tool settings. Everything else in
+# .vscode/ stays personal.
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*~
+.DS_Store

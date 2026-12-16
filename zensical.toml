@@ -1,0 +1,97 @@
+# Site configuration, read by Zensical (zensical.org).
+#
+# Zensical is the successor to Material for MkDocs by the same team. Both
+# zensical.toml and mkdocs.yml are auto-detected; this project uses the native
+# format. Zensical does not read Markdown from the path of this file — the
+# values below are all relative to the project root.
+#
+# View locally:   mise run docs:serve
+# Check the build: mise run docs:build   (part of mise run check)
+#
+# The Markdown files remain the source. The site generator does not modify
+# them and is not a replacement for the docs in the editor or on GitHub — it
+# is an additional view of the same files.
+
+[project]
+site_name = "ai-uv-workspace"
+site_description = "Working environment for AI-assisted software development"
+docs_dir = "docs"
+# Must be inside the project root: Zensical refuses anything else, including
+# a symlink that resolves outside (config.py: site_dir must be within project
+# root).
+site_dir = ".site"
+
+# A warning aborts the build. That is exactly the point — a dead link in the
+# docs is an error nobody would otherwise notice. The mise tasks pass
+# --strict as well; this line makes a bare `zensical build` strict too.
+strict = true
+
+nav = [
+  { "Overview" = "index.md" },
+  { "Mission and status" = "project.md" },
+  { "Development" = "development.md" },
+  { "Requirements" = "requirements.md" },
+  { "Checks and formatting" = "checks.md" },
+  { "Conventions" = "conventions.md" },
+  { "AGENTS.md" = "agents.md" },
+  { "GitLab" = [
+    { "Overview" = "gitlab/overview.md" },
+    { "Getting started" = "gitlab/getting-started.md" },
+    { "Configuration" = "gitlab/configuration.md" },
+    { "Client access" = "gitlab/client-access.md" },
+    { "Operations" = "gitlab/operations.md" },
+  ] },
+  { "Langflow" = [
+    { "Overview" = "langflow/overview.md" },
+    { "Getting started" = "langflow/getting-started.md" },
+    { "Configuration" = "langflow/configuration.md" },
+    { "Operations" = "langflow/operations.md" },
+    { "Troubleshooting" = "langflow/troubleshooting.md" },
+    { "Decisions" = "langflow/decisions.md" },
+  ] },
+]
+
+[project.theme]
+# `classic` keeps the familiar Material for MkDocs look. `modern` is
+# Zensical's newer design with different fonts and Lucide icons.
+variant = "classic"
+language = "en"
+features = [
+  "navigation.sections",
+  "navigation.top",
+  "search.suggest",
+  "search.highlight",
+  "content.code.copy",
+]
+
+# Light and dark, following the system setting.
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "material/weather-night"
+toggle.name = "Dark"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "material/weather-sunny"
+toggle.name = "Light"
+
+# Only what the docs actually use. Listing an extension here replaces the
+# defaults rather than adding to them.
+[project.markdown_extensions]
+# Tables are common in this documentation.
+tables = {}
+# Table of contents per page, with anchors for the inline links.
+toc.permalink = true
+admonition = {}
+pymdownx.details = {}
+pymdownx.superfences = {}
+
+# Link validation is on by default in Zensical; listing it makes the contract
+# visible. These are the only two keys Zensical evaluates — the MkDocs keys
+# for omitted files and absolute links have no equivalent and would be
+# ignored without a warning.
+[project.validation]
+invalid_links = true
+invalid_link_anchors = true

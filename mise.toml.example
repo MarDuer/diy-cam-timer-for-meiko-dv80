@@ -1,0 +1,270 @@
+# Template for the local mise.toml.
+#   cp mise.toml.example mise.toml
+#   cp mise.local.toml.example mise.local.toml
+#
+# Split: mise.toml contains NO secrets and is versionable; mise.local.toml
+# holds everything secret and is excluded via .gitignore. mise loads both;
+# mise.local.toml takes precedence. Placeholders in the "local only" section
+# belong in mise.local.toml.
+
+[tools]
+claude = "latest"
+python = "3.12"
+uv = "latest"
+
+# Linting and formatting. Versions are pinned so results are reproducible and
+# an update stays a deliberate decision.
+node = "24"
+shellcheck = "0.11.0"
+shfmt = "3.14.1"
+"npm:markdownlint-cli2" = "0.18.1"
+"npm:prettier" = "3.9.10"
+
+# Not used by any task or check yet. Present so a component that needs a
+# native toolchain works without setup; remove it when nothing does.
+rust = "1.99.1"
+
+# Runs when an activated shell enters the project. Git hooks live outside
+# version control, so this is what puts them into a fresh clone.
+# Requires `mise activate` in the shell.
+[hooks]
+enter = "mise run hooks:install"
+
+[env]
+# Only values that apply on every machine belong here.
+
+DEFAULT_LLM_MODEL = "openrouter/deepseek/deepseek-v4.1-flash-1017"
+
+ANTHROPIC_BASE_URL = "https://openrouter.ai/api"
+
+# OPENROUTER_API_KEY and ANTHROPIC_AUTH_TOKEN live in mise.local.toml.
+# Both need the same key; Claude Code only accepts it via ANTHROPIC_BASE_URL
+# as ANTHROPIC_AUTH_TOKEN.
+
+# IMPORTANT: the regular API variable MUST be set to an empty string,
+# otherwise Claude Code tries to talk to the Anthropic servers directly!
+ANTHROPIC_API_KEY = ""
+
+# Creates a classic .venv folder quickly in the background via uv.
+_.python.venv = { path = ".venv", create = true }
+
+# ---------------------------------------------------------------------------
+# Langflow (Docker) — working directory: .docker-ws/langflow-ws
+# ---------------------------------------------------------------------------
+
+# Superuser for the Langflow login.
+LANGFLOW_SUPERUSER = "langflow"
+# The password lives in mise.local.toml, generated with:
+#   openssl rand -base64 24
+# Without a password the script refuses to start.
+
+# Set to 0.0.0.0 for LAN access; 127.0.0.1 = local only.
+# The default is the safe variant. Your own value belongs in mise.local.toml
+# so this template works for everyone.
+BIND_ADDR = "127.0.0.1"
+
+# SSRF protection: internal targets that flows (API Request, Web Search, URL)
+# may reach. Comma-separated: exact hostnames, IPs, CIDR ranges, "*.domain".
+# Without an entry Langflow blocks all private addresses.
+# Your own LAN and services belong in mise.local.toml, e.g.
+#   localhost,127.0.0.1,192.168.1.0/24,firecrawl,*.internal.company.local
+LANGFLOW_SSRF_ALLOWED_HOSTS = "localhost,127.0.0.1"
+
+# Allowed browser origins. Required because Langflow disables credentials when
+# a wildcard is combined with credentials (login cookies would stop working).
+# Your own LAN address belongs in mise.local.toml.
+LANGFLOW_CORS_ORIGINS = "http://localhost:7860,http://127.0.0.1:7860"
+
+[tasks.langflow]
+description = "Start the Langflow container"
+run = "./scripts/langflow.sh start"
+
+[tasks."langflow:stop"]
+description = "Stop and remove the Langflow container"
+run = "./scripts/langflow.sh stop"
+
+[tasks."langflow:logs"]
+description = "Show Langflow logs (follows; '-- --no-follow' for a snapshot)"
+run = "./scripts/langflow.sh logs"
+
+[tasks."langflow:status"]
+description = "Show status and health of the Langflow container"
+run = "./scripts/langflow.sh status"
+
+[tasks."langflow:shell"]
+description = "Open a shell in the running Langflow container"
+run = "./scripts/langflow.sh shell"
+
+# ---------------------------------------------------------------------------
+# Checks: lint, format, syntax
+# ---------------------------------------------------------------------------
+
+[tasks.default]
+description = "List all available tasks"
+run = "mise tasks ls"
+
+# ---------------------------------------------------------------------------
+# Python (uv workspace, apps under apps/*)
+# ---------------------------------------------------------------------------
+
+[tasks."py:sync"]
+description = "Install/update dependencies (uv sync)"
+run = "uv sync --all-packages"
+
+[tasks.test]
+description = "Run tests (pytest)"
+depends = ["py:sync"]
+run = "uv run pytest"
+
+[tasks."test:watch"]
+description = "Re-run tests on every change"
+depends = ["py:sync"]
+run = "uv run pytest --looponfail"
+
+[tasks."lint:py"]
+description = "Check Python (ruff check)"
+run = "uv run ruff check ."
+
+[tasks."lint:py:fix"]
+description = "Fix Python issues automatically (ruff check --fix)"
+run = "uv run ruff check --fix ."
+
+[tasks."format:py"]
+description = "Format Python (ruff format)"
+run = "uv run ruff format ."
+
+[tasks."format:py:check"]
+description = "Check that Python is formatted (changes nothing)"
+run = "uv run ruff format --check ."
+
+# Conventional Commits. `cz commit` guides the message interactively;
+# `commit:check` validates a range without changing anything (CI). The range
+# is fixed because mise does not expand ${VAR:-default} in a run line.
+[tasks.commit]
+description = "Write a commit message interactively (commitizen)"
+run = "uv run cz commit"
+
+[tasks."commit:check"]
+description = "Check commit messages for Conventional Commits (default: HEAD~1..HEAD)"
+run = "./scripts/check-commits.sh"
+
+# Runs on the staged content. Deliberately the same task as CI, so there is
+# one definition of "checked" and not a second, shorter list.
+[tasks."pre-commit"]
+description = "Run all checks (git pre-commit hook)"
+run = "mise run check"
+
+# Git passes the message file as the first argument.
+[tasks."commit-msg"]
+description = "Validate a commit message (git commit-msg hook)"
+run = "./scripts/check-commits.sh"
+
+[tasks."hooks:install"]
+description = "Install the git hooks (also runs on entering the directory)"
+run = "./scripts/install-hooks.sh"
+
+[tasks.typecheck]
+description = "Check types (mypy, strict)"
+run = "uv run mypy apps"
+
+# ---------------------------------------------------------------------------
+# Checks: Markdown, shell, syntax
+# ---------------------------------------------------------------------------
+
+[tasks.lint]
+description = "Run all checks (Python, Markdown, shell, syntax)"
+depends = ["lint:py", "lint:sh", "lint:syntax", "lint:md"]
+
+[tasks."lint:md"]
+description = "Check Markdown (markdownlint-cli2)"
+run = "markdownlint-cli2"
+
+[tasks."lint:md:fix"]
+description = "Fix Markdown issues automatically where possible"
+run = "markdownlint-cli2 --fix"
+
+[tasks."lint:sh"]
+description = "Check shell scripts (shellcheck)"
+run = "shellcheck --external-sources scripts/*.sh"
+
+[tasks."lint:syntax"]
+description = "Check bash syntax without executing it"
+run = "bash -n scripts/*.sh"
+
+[tasks.format]
+description = "Format shell scripts (shfmt)"
+run = "shfmt --write --indent 2 --case-indent scripts/*.sh"
+
+[tasks."format:check"]
+description = "Check that shell scripts are formatted (changes nothing)"
+run = "shfmt --diff --indent 2 --case-indent scripts/*.sh"
+
+# JSON, JSONC and YAML have no language-level checker of their own: a broken
+# .claude/settings.json or workflow file is simply ignored at runtime. This is
+# the check that catches it. Scope comes from .prettierignore.
+[tasks."format:data"]
+description = "Format JSON, JSONC and YAML (prettier)"
+run = "prettier --write ."
+
+[tasks."format:data:check"]
+description = "Check that JSON, JSONC and YAML are formatted (changes nothing)"
+run = "prettier --check ."
+
+
+# ---------------------------------------------------------------------------
+# Check and format everything (Python + shell + Markdown)
+# ---------------------------------------------------------------------------
+
+[tasks.check]
+description = "All checks without changing anything (CI-ready)"
+depends = ["lint", "typecheck", "format:check", "format:py:check", "format:data:check", "template:check", "nav:check", "exec:check", "docs:build:check"]
+
+[tasks.fix]
+description = "Fix everything that can be fixed automatically, then format"
+run = [
+  "uv run ruff check --fix .",
+  "uv run ruff format .",
+  "markdownlint-cli2 --fix",
+  "shfmt --write --indent 2 --case-indent scripts/*.sh",
+  "prettier --write .",
+]
+
+# The template must know the same tasks and tools as the real file — otherwise
+# CI (which uses mise.toml.example) and the local run execute different things.
+# This task makes any divergence visible.
+[tasks."template:check"]
+description = "Check that mise.toml.example matches mise.toml"
+run = "./scripts/check-template.sh"
+
+# Zensical does not warn about pages missing from nav — such a page is
+# reachable as a file but invisible in the website's navigation. This check
+# names it before the page goes unnoticed.
+[tasks."nav:check"]
+description = "Check that every page under docs/ has an entry in zensical.toml nav"
+run = "./scripts/check-nav.sh"
+
+# shellcheck and `bash -n` read a script, they never run it — a missing
+# execution bit passes both and only fails when someone calls the script.
+[tasks."exec:check"]
+description = "Check that every script under scripts/ is executable"
+run = "./scripts/check-executable.sh"
+
+# ---------------------------------------------------------------------------
+# Documentation as a website (Zensical)
+# ---------------------------------------------------------------------------
+
+[tasks."docs:serve"]
+description = "View the docs locally with live reload (http://127.0.0.1:8000)"
+run = "uv run zensical serve"
+
+[tasks."docs:build"]
+description = "Build the docs and check all links (strict)"
+run = "uv run zensical build --strict"
+
+# Kept separate for check and CI. It runs the same strict build as docs:build:
+# Zensical requires site_dir to be inside the project root, so the output can
+# no longer be redirected to /tmp. `.site/` is gitignored, so leaving it
+# behind after `mise run check` is harmless.
+[tasks."docs:build:check"]
+description = "Build the docs with link checking and aborting on warnings"
+run = "uv run zensical build --strict"

@@ -1,0 +1,7 @@
+// Configuration for markdownlint-cli2 (mise task lint:md).
+// The rules themselves live in .markdownlint.json — that file is also used by
+// the VS Code extension. This file only adds glob patterns and exclusions.
+{
+  "globs": ["**/*.md"],
+  "ignores": [".venv/**", ".docker-ws/**", "node_modules/**"],
+}

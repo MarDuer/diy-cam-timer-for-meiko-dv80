@@ -1,0 +1,14 @@
+# Smoke test: proves that a runner picks up jobs from this project at all.
+#
+# Deliberately minimal — no mise, no uv, no image pinning beyond the runner
+# default, no artifacts. Whether the real checks can run here is a separate
+# question, answered only after this passes.
+
+stages: [smoke]
+
+smoke:
+  stage: smoke
+  script:
+    - echo "gitlab ci runs"
+    - uname -a
+    - pwd

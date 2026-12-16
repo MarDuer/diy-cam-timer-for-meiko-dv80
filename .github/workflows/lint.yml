@@ -1,0 +1,98 @@
+name: lint
+
+# Checks Python, documentation and shell scripts. Deliberately starts no
+# container: Docker is available on GitHub-hosted runners, but the Langflow
+# image is ~800 MB and startup takes ~60 s — disproportionate for a check.
+# The container is verified locally, see AGENTS.md.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      # Full history: the commit message check needs the base branch as a
+      # revision, which a shallow clone (the default) does not provide.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Installs the tools pinned in mise.toml. The file is versioned and
+      # contains no secrets — those live in mise.local.toml, which is not in
+      # the repository.
+      - name: Set up tools
+        uses: jdx/mise-action@v2
+        with:
+          mise_toml: mise.toml
+
+      # uv installs the Python tools from [dependency-groups].dev.
+      # --frozen fails when uv.lock does not match pyproject.toml: a dependency
+      # change without an updated lock file then surfaces immediately instead
+      # of resolving silently.
+      - name: Set up Python environment
+        run: uv sync --all-packages --frozen
+
+      - name: Tests
+        run: mise run test
+
+      - name: Check Python
+        run: mise run lint:py
+
+      - name: Check types
+        run: mise run typecheck
+
+      - name: Check Python formatting
+        run: mise run format:py:check
+
+      - name: Check Markdown
+        run: mise run lint:md
+
+      - name: Check shell scripts
+        run: mise run lint:sh
+
+      - name: Check bash syntax
+        run: mise run lint:syntax
+
+      - name: Check shell formatting
+        run: mise run format:check
+
+      # Validates the branch's commit messages against Conventional Commits.
+      # On a pull request the base branch is the range; on a push only the
+      # new commit. Both are passed as an argument to the script.
+      - name: Check commit messages
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        run: |
+          RANGE="${{ github.event_name == 'pull_request' && format('origin/{0}..HEAD', github.base_ref) || 'HEAD~1..HEAD' }}"
+          ./scripts/check-commits.sh "$RANGE"
+
+      # JSON, JSONC and YAML have no language-level checker: a malformed
+      # settings or workflow file is silently ignored at runtime.
+      - name: Check JSON and YAML formatting
+        run: mise run format:data:check
+
+      # CI uses mise.toml.example while local runs use mise.toml. If they drift
+      # apart, CI checks something different from what the developer runs.
+      - name: Check template
+        run: mise run template:check
+
+      # Zensical does not warn about pages missing from nav. A page can exist,
+      # be linked from index.md, and still be invisible in the website.
+      - name: Check navigation completeness
+        run: mise run nav:check
+
+      # shellcheck and `bash -n` never execute a script, so a missing
+      # execution bit passes both.
+      - name: Check script permissions
+        run: mise run exec:check
+
+      # Builds the docs with strict: dead relative links and missing anchors
+      # break the build.
+      - name: Build documentation
+        run: mise run docs:build:check
