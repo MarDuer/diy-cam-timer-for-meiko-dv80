@@ -32,7 +32,7 @@ Last update: 2026-12-16 (firmware skeleton added).
 | Agent files | `AGENTS.md` (authoritative), `CLAUDE.md` (pointer) |
 | Claude Code | `.claude/settings.json` (versioned): permissions for secrets, commits |
 | CI | `.github/workflows/lint.yml`, uses `mise.toml.example`; GitLab smoke job in `.gitlab-ci.yml` |
-| Docs | `docs/`, GitLab hosting documented under `docs/gitlab/`; `mise run nav:check` enforces complete navigation |
+| Docs | `docs/`, published on GitHub Pages by `.github/workflows/pages.yml`; `mise run nav:check` enforces complete navigation |
 
 Removed in the last rebuild: Langflow (Docker service and its documentation),
 the example Python application and the Rust toolchain. Pytest and mypy were
@@ -50,7 +50,7 @@ removed as well, because no Python code exists yet that they would check.
 | Start input | GPIO 27 (active LOW) reserved, not wired |
 | Web password change | Planned: change the password via the web interface |
 | Test setup for the timer logic | Not decided: a PlatformIO `native` environment would run the timer logic on the PC without the board |
-| CI for the firmware | The GitHub and GitLab checks do not build the firmware yet |
+| CI for the firmware | The GitHub checks do not build the firmware yet |
 | Template vs. project | The docs still describe the repository as a generic template; to be rewritten for this project |
 | Secrets | `mise.local.toml` still holds the former Langflow values; the OpenRouter key is the only one in use |
 | `.docker-ws/` | Former Langflow workspace; ignored, not present in this checkout. Keep ignored until its state is known |

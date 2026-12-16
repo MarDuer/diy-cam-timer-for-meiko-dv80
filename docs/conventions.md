@@ -29,7 +29,7 @@ Not every component needs all six pages. Create what is needed —
   `development.md`, `requirements.md`, `checks.md`, `conventions.md`. They
   describe the project itself.
 - **Components** get a directory: `docs/<component>/` with the pages from the
-  tree above. `gitlab/` is the current example.
+  tree above. No component directory exists at the moment.
 
 ## Rules
 

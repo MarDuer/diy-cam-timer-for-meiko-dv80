@@ -1,6 +1,13 @@
 # diy-cam-timer-for-meiko-dv80
 
-ESP32-based replacement for the electromechanical cam timer (85s cycle, 4 channels) of a MEIKO DV 80 commercial hood-type dishwasher.
+> **Status: untested. This repository is not usable for the moment.**
+> The firmware, the web interface and the simulator are written, but they
+> have not been tested as a whole. Parts of the behaviour are still open
+> decisions. Do not connect the board to the machine. The agreed requirements,
+> their status and the open questions are in
+> [docs/specification.md](docs/specification.md).
+
+ESP32-based replacement for the electromechanical cam timer (85.5 s cycle, three relays: cleaning agent, wash cycle, rinse aid) of a MEIKO DV 80 commercial hood-type dishwasher.
 
 The firmware is built with [PlatformIO](https://platformio.org/). The repository also contains the Python environment for PlatformIO and scripts, commit message checks, lint and formatting, CI and the documentation.
 

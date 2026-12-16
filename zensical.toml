@@ -31,18 +31,12 @@ nav = [
   { "Mission and status" = "project.md" },
   { "Development" = "development.md" },
   { "Hardware" = "hardware.md" },
+  { "Specification" = "specification.md" },
   { "MEIKO DV 80" = "meiko-dv80.md" },
   { "Requirements" = "requirements.md" },
   { "Checks and formatting" = "checks.md" },
   { "Conventions" = "conventions.md" },
   { "AGENTS.md" = "agents.md" },
-  { "GitLab" = [
-    { "Overview" = "gitlab/overview.md" },
-    { "Getting started" = "gitlab/getting-started.md" },
-    { "Configuration" = "gitlab/configuration.md" },
-    { "Client access" = "gitlab/client-access.md" },
-    { "Operations" = "gitlab/operations.md" },
-  ] },
 ]
 
 [project.theme]
@@ -80,7 +74,7 @@ tables = {}
 toc.permalink = true
 admonition = {}
 pymdownx.details = {}
-pymdownx.superfences = {}
+pymdownx.superfences = { custom_fences = [{ name = "mermaid", class = "mermaid" }] }
 
 # Link validation is on by default in Zensical; listing it makes the contract
 # visible. These are the only two keys Zensical evaluates — the MkDocs keys

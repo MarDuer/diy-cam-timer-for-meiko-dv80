@@ -1,0 +1,57 @@
+name: docs
+
+# Builds the documentation website (Zensical) and publishes it on GitHub Pages.
+# Runs on every push to main and on demand. The site is built strictly: a dead
+# link or a page missing from the navigation fails the build.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      # Installs the tools pinned in mise.toml (uv included).
+      - name: Set up tools
+        uses: jdx/mise-action@v2
+
+      # The docs build needs the Zensical version pinned in uv.lock.
+      - name: Set up Python environment
+        run: uv sync --frozen
+
+      - name: Build documentation
+        run: mise run docs:build
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: .site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
