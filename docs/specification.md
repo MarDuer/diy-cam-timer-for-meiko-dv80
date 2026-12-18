@@ -96,7 +96,7 @@ that explains it in more detail.
 |---|---|---|---|
 | WB-1 | The web interface is in German; code, comments and documentation are in English | Implemented | [Conventions](conventions.md) |
 | WB-2 | Every request needs the password (HTTP basic auth, user `admin`, password `password`) | Implemented | [Development](development.md) |
-| WB-3 | The page offers: live state, eight channel cards, a start/stop/pause/resume/reset set, JSON view | Implemented | [Development](development.md) |
+| WB-3 | The page offers: live state, eight channel cards, a start button (while idle), one Pause/Weiter toggle button (while running or paused), a reset button, JSON view | Implemented | [Development](development.md) |
 | WB-4 | The page has a WLAN section to connect to a home network and to forget it | Implemented | [Development](development.md) |
 | WB-5 | The password can be changed through the web interface | Planned | [Project](project.md) |
 | WB-6 | The access point can be switched off from the web page | Open | [Open decisions](#open-decisions) |
