@@ -25,7 +25,9 @@ channel outputs are driven. Pins marked "planned" are not wired yet.
 | Channel 7 output | 26 | output | implemented | LED on the breadboard |
 | Channel 8 output | 32 | output | implemented | LED on the breadboard |
 | I2C bus (reserved) | 21, 22 | I2C SDA, SCL | reserved | Not used for outputs: kept for the I2C bus of the later board |
-| Start input (DI1) | 27 | input, pull-up | reserved | Active LOW: a button to GND starts the cycle |
+| Start button (DI1) | 27 | input, pull-up | implemented | Active LOW: a button to GND starts a new cycle from zero |
+| Pause button | 33 | input, pull-up | implemented | Active LOW: toggles pause and resume |
+| Reset button | 4 | input, pull-up | implemented | Active LOW: stops the cycle and sets the time to 0.0 s |
 | Wi-Fi reset | 0 | input, pull-up | in use | BOOT button, hold 3 s to erase the Wi-Fi settings |
 | Status LED | 2 | output | in use | On-board LED, blinks once per second |
 
@@ -130,9 +132,12 @@ Steps:
    row on the breadboard.
 3. Put the LED in the next row. The long leg (anode, +) goes to the resistor,
    the short leg (cathode, −) goes to the GND rail.
-4. Button: one side to GPIO 27, the other side to the GND rail. The firmware
-   enables the internal pull-up on GPIO 27, so no resistor is needed. Pressing
-   the button pulls the pin LOW and starts the cycle (active LOW).
+4. Start button: one side to GPIO 27, the other side to the GND rail. Pause
+   button: one side to GPIO 33, the other side to the GND rail. Reset button:
+   one side to GPIO 4, the other side to the GND rail. The firmware enables the
+   internal pull-up on all three pins, so no resistors are needed. Pressing a
+   button pulls its pin LOW (active LOW). The firmware debounces the buttons,
+   so one press counts once.
 5. Check the wiring before power-up: no GPIO pin may touch the 3.3 V or the
    5 V rail, and the LEDs must not be connected directly to the board's pins
    without a resistor.

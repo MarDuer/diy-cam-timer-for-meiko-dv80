@@ -14,6 +14,7 @@
 #include <ArduinoOTA.h>
 #include <LittleFS.h>
 
+#include "buttons.h"
 #include "cycle.h"
 #include "network.h"
 #include "outputs.h"
@@ -28,15 +29,22 @@ constexpr uint8_t kLedPin = 2;
 constexpr uint8_t kButtonPin = 0;
 constexpr uint32_t kButtonHoldMs = 3000;
 constexpr uint32_t kBlinkIntervalMs = 500;
-// Start input (DI1) of the cycle, active LOW. Not wired yet; the cycle is
-// started from the web interface for now.
+// Start button (DI1) of the cycle, active LOW: closing the machine handle or a
+// button to GND starts a new cycle from zero.
 constexpr uint8_t kStartInputPin = 27;
+// Pause button, active LOW: toggles pause and resume of the running cycle.
+constexpr uint8_t kPauseButtonPin = 33;
+// Reset button, active LOW: stops the cycle and sets the time back to zero.
+constexpr uint8_t kResetButtonPin = 4;
 
 constexpr char kOtaHostName[] = "cam-timer";
 // Password of OTA updates (same as the access point and the web interface).
 constexpr char kOtaPassword[] = "password";
 
 TimerState timer;
+Button startButton(kStartInputPin);
+Button pauseButton(kPauseButtonPin);
+Button resetButton(kResetButtonPin);
 
 bool ledOn = false;
 uint32_t lastBlinkMs = 0;
@@ -74,13 +82,23 @@ void updateOutputs() {
   outputsSet(states);
 }
 
-// A falling edge on the start input starts the cycle.
-void checkStartInput() {
-  bool active = digitalRead(kStartInputPin) == LOW;
-  if (active && !timer.startInputActive) {
-    timer.cycle.start(millis());
+// Start, pause and reset buttons. Each press acts once.
+void checkButtons() {
+  uint32_t now = millis();
+  timer.startInputActive = startButton.down();
+  if (startButton.pressed(now)) {
+    timer.cycle.start(now);
   }
-  timer.startInputActive = active;
+  if (pauseButton.pressed(now)) {
+    if (timer.cycle.paused()) {
+      timer.cycle.resume(now);
+    } else {
+      timer.cycle.pause(now);
+    }
+  }
+  if (resetButton.pressed(now)) {
+    timer.cycle.reset();
+  }
 }
 
 }  // namespace
@@ -91,7 +109,9 @@ void setup() {
 
   pinMode(kLedPin, OUTPUT);
   pinMode(kButtonPin, INPUT_PULLUP);
-  pinMode(kStartInputPin, INPUT_PULLUP);
+  startButton.begin();
+  pauseButton.begin();
+  resetButton.begin();
   Serial.begin(115200);
   Serial.println("cam timer firmware started");
 
@@ -116,7 +136,7 @@ void loop() {
   ArduinoOTA.handle();
   webHandle();
   timer.cycle.update(millis());
-  checkStartInput();
+  checkButtons();
   updateOutputs();
   updateLed();
   checkWifiButton();

@@ -40,19 +40,21 @@ that explains it in more detail.
 | HW-3 | The ESP has its own power supply and stays powered when the machine handle is opened | Planned | [Hardware](hardware.md) |
 | HW-4 | The output pins are hidden behind one output module with one backend per board | Planned | [Hardware](hardware.md) |
 | HW-5 | Breadboard test: one LED per channel output through a 330 Ω resistor | Planned | [Hardware](hardware.md) |
-| HW-6 | Start input on GPIO 27, active LOW, internal pull-up, button to GND | Partly | [Hardware](hardware.md) |
+| HW-6 | Start button on GPIO 27, active LOW, internal pull-up, button to GND | Implemented | [Hardware](hardware.md) |
+| HW-12 | Pause button on GPIO 33, active LOW, internal pull-up: toggles pause and resume | Implemented | [Hardware](hardware.md) |
+| HW-13 | Reset button on GPIO 4, active LOW, internal pull-up: resets the cycle | Implemented | [Hardware](hardware.md) |
 | HW-7 | Channel output pins on GPIO 16, 17, 18, 19, 23, 25, 26 and 32; GPIO 21 and 22 kept free for the I2C bus | Implemented | [Hardware](hardware.md) |
 | HW-8 | Status LED on GPIO 2 blinks once per second | Implemented | [Hardware](hardware.md) |
 | HW-9 | BOOT button (GPIO 0), held 3 s, erases the stored home Wi-Fi | Implemented | [Development](development.md) |
 | HW-10 | Pins deliberately not used: 6 to 11 (flash), 12 and 15 (boot strapping), 14, 34 to 39 (input only) | Implemented | [Hardware](hardware.md) |
-| HW-11 | Pause input and handle-open input on free GPIO pins | Open | [Open decisions](#open-decisions) |
+| HW-11 | Handle-open input on a free GPIO pin (the pause button is implemented on GPIO 33) | Open | [Open decisions](#open-decisions) |
 
 ## Cycle behaviour
 
 | ID | Requirement | Status | Source |
 |---|---|---|---|
 | CY-1 | The cycle runs 85.5 s and then stops by itself | Implemented | [Development](development.md) |
-| CY-2 | The cycle is started from the web page (`/api/start`) or by a falling edge on the start input | Implemented | [Development](development.md) |
+| CY-2 | The cycle is started from the web page (`/api/start`) or by the start button (GPIO 27) | Implemented | [Development](development.md) |
 | CY-3 | Closing the machine handle starts a cycle from zero | Planned | [Open decisions](#open-decisions) |
 | CY-4 | Opening the machine handle only breaks (pauses) the cycle; it never resets it | Planned | [Open decisions](#open-decisions) |
 | CY-5 | Pause freezes the cycle time and switches all outputs off; resume continues from the same point | Implemented | [Development](development.md) |
@@ -221,7 +223,7 @@ against the board, and the complete cycle over 85.5 s.
 | ID | Question | Related |
 |---|---|---|
 | SC-5 | When do the cleaning agent and rinse aid relays switch within the cycle? | SC-2, CY-1 |
-| HW-11 | Which GPIO and which level (active LOW or HIGH) for the pause input and the handle-open input? | CY-4 |
+| HW-11 | Which GPIO and which level (active LOW or HIGH) for the handle-open input? | CY-4 |
 | CY-3 | After a pause, does closing the handle restart from zero or resume? | CY-3, CY-4 |
 | CF-7 | Which channel controls which relay by default? | CF-1, SC-2 |
 | WB-6 | Should the access point be switchable from the web page, or always on? | NT-1 |
