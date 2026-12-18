@@ -12,10 +12,10 @@
     <text x="265" y="180" text-anchor="end">GPIO 17</text>
     <text x="265" y="235" text-anchor="end">GPIO 18</text>
     <text x="265" y="290" text-anchor="end">GPIO 19</text>
-    <text x="265" y="345" text-anchor="end">GPIO 21</text>
-    <text x="265" y="400" text-anchor="end">GPIO 22</text>
-    <text x="265" y="455" text-anchor="end">GPIO 23</text>
-    <text x="265" y="510" text-anchor="end">GPIO 25</text>
+    <text x="265" y="345" text-anchor="end">GPIO 23</text>
+    <text x="265" y="400" text-anchor="end">GPIO 25</text>
+    <text x="265" y="455" text-anchor="end">GPIO 26</text>
+    <text x="265" y="510" text-anchor="end">GPIO 32</text>
     <text x="265" y="617" text-anchor="end">GPIO 27</text>
   </g>
 

@@ -28,7 +28,7 @@ class Cycle {
   void start(uint32_t nowMs);
   // Stops the cycle and freezes the elapsed time.
   void stop(uint32_t nowMs);
-  // Freezes the cycle time and the outputs. Ignored when not running.
+  // Freezes the cycle time. The outputs are off while paused. Ignored when not running.
   void pause(uint32_t nowMs);
   // Continues a paused cycle from the same point.
   void resume(uint32_t nowMs);

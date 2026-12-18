@@ -41,7 +41,7 @@ that explains it in more detail.
 | HW-4 | The output pins are hidden behind one output module with one backend per board | Planned | [Hardware](hardware.md) |
 | HW-5 | Breadboard test: one LED per channel output through a 330 Ω resistor | Planned | [Hardware](hardware.md) |
 | HW-6 | Start input on GPIO 27, active LOW, internal pull-up, button to GND | Partly | [Hardware](hardware.md) |
-| HW-7 | Channel output pins on GPIO 16, 17, 18, 19, 21, 22, 23 and 25 (proposal, to be checked against the DevKit pinout) | Planned | [Hardware](hardware.md) |
+| HW-7 | Channel output pins on GPIO 16, 17, 18, 19, 23, 25, 26 and 32; GPIO 21 and 22 kept free for the I2C bus | Implemented | [Hardware](hardware.md) |
 | HW-8 | Status LED on GPIO 2 blinks once per second | Implemented | [Hardware](hardware.md) |
 | HW-9 | BOOT button (GPIO 0), held 3 s, erases the stored home Wi-Fi | Implemented | [Development](development.md) |
 | HW-10 | Pins deliberately not used: 6 to 11 (flash), 12 and 15 (boot strapping), 14, 34 to 39 (input only) | Implemented | [Hardware](hardware.md) |
@@ -55,7 +55,7 @@ that explains it in more detail.
 | CY-2 | The cycle is started from the web page (`/api/start`) or by a falling edge on the start input | Implemented | [Development](development.md) |
 | CY-3 | Closing the machine handle starts a cycle from zero | Planned | [Open decisions](#open-decisions) |
 | CY-4 | Opening the machine handle only breaks (pauses) the cycle; it never resets it | Planned | [Open decisions](#open-decisions) |
-| CY-5 | Pause freezes the cycle time and all outputs; resume continues from the same point | Implemented | [Development](development.md) |
+| CY-5 | Pause freezes the cycle time and switches all outputs off; resume continues from the same point | Implemented | [Development](development.md) |
 | CY-6 | Paused time is not counted toward the 85.5 s | Implemented | [Development](development.md) |
 | CY-7 | Reset stops the cycle and sets the cycle time back to 0.0 s | Implemented | [Development](development.md) |
 | CY-8 | A separate reset button in the web interface performs the reset (not the handle) | Implemented | [Development](development.md) |
@@ -207,7 +207,7 @@ What has been checked on the real board, and how:
 | Home Wi-Fi connection with stored credentials after a firmware update | Verified |
 | Configuration saved on the page, read back from the board | Verified (channel 3 set to 50 to 60 s) |
 | Configuration survives a restart | Verified with an earlier configuration |
-| Pause freezes the cycle time, resume continues | Verified over the API |
+| Pause freezes the cycle time and switches the outputs off, resume continues | Verified over the API |
 | Reset sets the cycle time to 0.0 s | Verified over the API |
 | OTA firmware and page upload | Verified |
 

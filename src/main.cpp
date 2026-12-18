@@ -16,6 +16,7 @@
 
 #include "cycle.h"
 #include "network.h"
+#include "outputs.h"
 #include "settings.h"
 #include "web.h"
 
@@ -63,6 +64,16 @@ void checkWifiButton() {
   }
 }
 
+// Drives the channel outputs from the cycle state and the configuration.
+void updateOutputs() {
+  bool states[kChannelCount];
+  uint16_t elapsed = timer.cycle.elapsedDs(millis());
+  for (uint8_t i = 0; i < kChannelCount; i++) {
+    states[i] = channelOn(timer.channels[i], elapsed, timer.cycle.active());
+  }
+  outputsSet(states);
+}
+
 // A falling edge on the start input starts the cycle.
 void checkStartInput() {
   bool active = digitalRead(kStartInputPin) == LOW;
@@ -75,6 +86,9 @@ void checkStartInput() {
 }  // namespace
 
 void setup() {
+  // Outputs first: all channels off before any other start-up step.
+  outputsBegin();
+
   pinMode(kLedPin, OUTPUT);
   pinMode(kButtonPin, INPUT_PULLUP);
   pinMode(kStartInputPin, INPUT_PULLUP);
@@ -103,6 +117,7 @@ void loop() {
   webHandle();
   timer.cycle.update(millis());
   checkStartInput();
+  updateOutputs();
   updateLed();
   checkWifiButton();
 }
