@@ -25,7 +25,7 @@ Last update: 2026-12-16 (firmware skeleton added).
 | Area | State |
 |---|---|
 | Python environment | one `.venv` and `uv.lock`; PlatformIO 6.2.0, commitizen, Ruff, Zensical |
-| Firmware | PlatformIO project in the root: board `esp32dev`, Arduino. access point and home Wi-Fi (configured on the web page), OTA updates, configuration web page with password, 85.5 s cycle started via web interface, channel configuration stored in flash. Outputs are not wired to GPIOs yet |
+| Firmware | PlatformIO project in the root: board `esp32dev`, Arduino. Access point and home Wi-Fi (configured on the web page), OTA updates, configuration web page with password, configurable cycle length (default 85.5 s), channel configuration stored in flash, GPIO outputs for eight channels, start, pause and reset buttons |
 | Web simulator | `tools/simulator/server.py` (`mise run sim:web`) serves the same page and API on the PC |
 | Tools | ruff, markdownlint, shellcheck, shfmt, prettier, commitizen |
 | mise tasks | `mise run` without a task lists them |
@@ -44,10 +44,12 @@ removed as well, because no Python code exists yet that they would check.
 |---|---|
 | Hardware pins | The GPIO pins for the 4 channels and the switching hardware (relay or optocoupler) are not defined |
 | Simple passwords | The setup access point and OTA use the password `password` (`src/main.cpp`), which is deliberately simple and must be changed before the board is used anywhere it can be reached by others |
-| Setup access point test | The board was erased to test the setup access point; the test on a phone is still open |
+| Access point test | Confirmed by the project owner from a phone |
 | Access point | Always on (`CamTimer`, password `password`), next to the home Wi-Fi. The access point uses the router's channel when both are connected. Switchable from the web page: not decided |
-| Output GPIOs | The channel outputs are computed but not driven; pins depend on the hardware design |
-| Start input | GPIO 27 (active LOW) reserved, not wired |
+| Output test with LEDs | The GPIO outputs were tested over the API; the LEDs on the breadboard are not tested yet |
+| Pause and reset buttons | Wired on GPIO 33 and 4 by the owner; the physical test is still open |
+| Cycle length after a restart | Stored on the board; the restart test is still open |
+| Handle-open input | Not decided: which GPIO and which level |
 | Web password change | Planned: change the password via the web interface |
 | Test setup for the timer logic | Not decided: a PlatformIO `native` environment would run the timer logic on the PC without the board |
 | CI for the firmware | The GitHub checks do not build the firmware yet |

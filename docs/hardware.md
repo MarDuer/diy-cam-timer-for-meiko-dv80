@@ -38,7 +38,7 @@ and the prepared configuration; the pins are a proposal and change in one
 place when the wiring is decided.
 
 **Check against the board:** the [ESPboards pinout of the 38-pin DevKit](https://www.espboards.dev/esp32/esp32-38pin-devkit-generic/)
-lists the status of every pin. The planned pins are:
+lists the status of every pin. The pins in use are:
 
 - **"safe"** on this board: GPIO 18, 19, 23, 25, 26, 27 and 32.
 - **UART2 pins** (usable as GPIO if UART2 stays unused): GPIO 16 and 17.
@@ -76,8 +76,9 @@ logic. This keeps the board-specific part small:
 ## Wiring test on the breadboard
 
 - One LED per channel output, each with a series resistor, to GND.
-- One push button between the start input (GPIO 27) and GND. The input uses
-  the internal pull-up, so the button only needs to connect the pin to GND.
+- Three push buttons, each between its GPIO pin and GND: start (GPIO 27), pause
+  (GPIO 33) and reset (GPIO 4). The inputs use the internal pull-up, so each
+  button only needs to connect its pin to GND.
 
 ![Breadboard wiring schematic: eight channel LEDs with 330 Ω resistors and the start button with pull-up](images/wiring-breadboard.svg)
 
@@ -103,7 +104,7 @@ module is implemented; the test itself has not been run yet.
 | Breadboard | 1 | Half size is enough |
 | LED | 8 | Any colour; red or yellow needs the 330 Ω value |
 | Resistor | 8 | 330 Ω (any value from 220 Ω to 470 Ω works) |
-| Push button | 1 | Normally open, for the start input |
+| Push button | 3 | Normally open: start, pause and reset |
 | Jumper wires | about 25 | Male-to-male for the board, male-to-female if needed |
 
 The test can start with three LEDs (channels 1 to 3, the ones the machine

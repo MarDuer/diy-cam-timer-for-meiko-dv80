@@ -56,7 +56,10 @@ mise run check
 | `mise run check` | Check everything, change nothing — same as CI |
 | `mise run docs:serve` | Documentation as a website in the browser (live reload) |
 | `mise run fw:build` | Compile the firmware for the ESP32 |
-| `mise run fw:upload` | Flash the firmware to the connected ESP32 |
+| `mise run fw:upload` | Flash the firmware to the connected ESP32 over USB |
+| `mise run fw:ota` | Flash the firmware over Wi-Fi (OTA) |
+| `mise run fw:uploadfs` | Upload the web page over USB |
+| `mise run sim:web` | Run the web interface simulator on the PC |
 | `mise run fw:monitor` | Show the serial output of the ESP32 |
 
 Full list: `mise tasks ls`, details under

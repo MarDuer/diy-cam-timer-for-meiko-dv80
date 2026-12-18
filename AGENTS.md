@@ -97,8 +97,8 @@ mise run fw:ota            # compile and flash the ESP32 over Wi-Fi (OTA)
 mise run fw:uploadfs      # upload the web page (data/) over USB
 mise run fw:uploadfs:ota  # upload the web page over Wi-Fi
 mise run sim:web          # web interface simulator on the PC (127.0.0.1:8080)
-mise run fw:monitor        # serial output of the ESP32
-mise run fw:clean          # remove firmware build output (.pio/)
+mise run fw:monitor      # serial output of the ESP32
+mise run fw:clean        # remove firmware build output (.pio/)
 ```
 
 `mise run` without a task lists everything.
@@ -143,7 +143,7 @@ deliberate confirmation — ask the user if in doubt.
 ├── pyproject.toml         Python tooling: Ruff, PlatformIO, commitizen, Zensical
 ├── uv.lock                exact versions (versioned)
 ├── platformio.ini         firmware configuration (board esp32dev, Arduino)
-├── src/                   firmware: main.cpp, cycle.*, settings.*, web.*
+├── src/                   firmware: main, buttons, cycle, network, outputs, settings, web
 ├── data/index.html        configuration web page (stored on the board)
 ├── tools/simulator/       Python simulator of the web interface
 ├── scripts/
@@ -179,7 +179,7 @@ Two files, loaded together by mise:
 ```bash
 mise run check                 # everything, same as CI
 mise run lint:py               # Python only
-mise run fw:build              # firmware compiles (not part of mise run check yet)
+mise run fw:build        # firmware compiles (not part of mise run check yet)
 ```
 
 ## Known pitfalls

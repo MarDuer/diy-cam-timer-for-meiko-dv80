@@ -34,7 +34,10 @@ is a Python tool, so it runs from the same `.venv` as everything else
 | File | Content |
 |---|---|
 | `platformio.ini` | Board, framework and serial settings (one environment: `esp32dev`) |
-| `src/main.cpp` | Firmware: Wi-Fi setup, OTA, start input, LED, status |
+| `src/main.cpp` | Firmware: start-up, OTA, buttons, outputs, LED, main loop |
+| `src/buttons.*` | Debounced start, pause and reset buttons |
+| `src/outputs.*` | GPIO output driver for the channel outputs |
+| `src/network.*` | Access point and home Wi-Fi |
 | `src/cycle.*` | Channel outputs and the cycle (pure logic, configurable length) |
 | `src/settings.*` | Persistent channel configuration (flash) |
 | `src/web.*` | Web page and JSON API |
@@ -116,8 +119,8 @@ network), after login (user `admin`, password `password`).
 | `/api/config` | GET | Channel configuration |
 | `/api/config` | POST | Validate and store the configuration (enabled, start, end) |
 | `/api/status` | GET | Running state, elapsed time, outputs |
-| `/api/start` | POST | Start the 85.5 s cycle (until the start input is wired) |
-| `/api/stop` | POST | Stop the cycle |
+| `/api/start` | POST | Start the cycle (also started by the start button on GPIO 27) |
+| `/api/stop` | POST | Stop the cycle (not used by the page any more; the API keeps it) |
 | `/api/pause` | POST | Pause the cycle: cycle time freezes and all outputs go off |
 | `/api/resume` | POST | Continue a paused cycle from the same point |
 | `/api/reset` | POST | Stop the cycle and set the cycle time back to 0.0 s |
@@ -135,9 +138,19 @@ stored: all outputs are off after power-up.
 
 The cycle runs for the cycle length (default 85.5 s) and then stops. Pause freezes the cycle time and switches all
 outputs off; resume continues from the same point. Paused time is not counted.
-Reset stops the cycle and sets the time back to 0.0 s. Planned: the handle
-will only pause the cycle, not reset it. The start input is GPIO 27 (active
-LOW, pull-up, not wired yet).
+Reset stops the cycle and sets the time back to 0.0 s.
+
+**Buttons on the board** (active LOW, internal pull-up, debounced, one press
+counts once):
+
+| Button | GPIO | Action |
+|---|---|---|
+| Start | 27 | starts a new cycle from zero |
+| Pause | 33 | toggles pause and resume |
+| Reset | 4 | stops the cycle and sets the time back to 0.0 s |
+
+Planned: the machine handle will only pause the cycle, not reset it. Its input
+pin is still open.
 
 **Uploading the page:** `mise run fw:uploadfs` over USB, or
 `mise run fw:uploadfs:ota` over Wi-Fi. Firmware and page are separate

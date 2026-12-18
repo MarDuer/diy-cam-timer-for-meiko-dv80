@@ -38,8 +38,8 @@ that explains it in more detail.
 | HW-1 | Current development board: ESP32 DevKit with ESP-WROOM-32 (PlatformIO board `esp32dev`) | Implemented | [Hardware](hardware.md) |
 | HW-2 | Later target board: Waveshare Industrial 8-channel ESP32-S3 relay module; relays probably behind an I2C expander, to be verified | Planned | [Hardware](hardware.md) |
 | HW-3 | The ESP has its own power supply and stays powered when the machine handle is opened | Planned | [Hardware](hardware.md) |
-| HW-4 | The output pins are hidden behind one output module with one backend per board | Planned | [Hardware](hardware.md) |
-| HW-5 | Breadboard test: one LED per channel output through a 330 Ω resistor | Planned | [Hardware](hardware.md) |
+| HW-4 | The output pins are hidden behind one output module with one backend per board | Partly | [Hardware](hardware.md) |
+| HW-5 | Breadboard test: one LED per channel output through a 330 Ω resistor | Partly | [Hardware](hardware.md) |
 | HW-6 | Start button on GPIO 27, active LOW, internal pull-up, button to GND | Implemented | [Hardware](hardware.md) |
 | HW-12 | Pause button on GPIO 33, active LOW, internal pull-up: toggles pause and resume | Implemented | [Hardware](hardware.md) |
 | HW-13 | Reset button on GPIO 4, active LOW, internal pull-up: resets the cycle | Implemented | [Hardware](hardware.md) |
@@ -65,6 +65,8 @@ that explains it in more detail.
 | CY-10 | The cycle time is shown in seconds with one decimal, up to the cycle length | Implemented | [Development](development.md) |
 | CY-11 | Each channel is on when the cycle is active, the time is inside its start and end, and the channel is enabled | Implemented | [Development](development.md) |
 | CY-12 | A permanent-on flag switches a channel on regardless of the cycle | Implemented | [Development](development.md) |
+| CY-17 | The pause button (GPIO 33) toggles pause and resume | Implemented | [Development](development.md) |
+| CY-18 | The reset button (GPIO 4) stops the cycle and sets the time to 0.0 s | Implemented | [Development](development.md) |
 | CY-13 | The cycle length can be changed in the service section of the web page, without a separate password | Implemented | [Development](development.md) |
 | CY-14 | The cycle length can only be changed while no cycle is running or paused | Implemented | [Development](development.md) |
 | CY-15 | A channel that ends after the new cycle length blocks the change; the message names the channel | Implemented | [Development](development.md) |
@@ -126,8 +128,8 @@ API endpoints and their purpose are listed in [Development](development.md#confi
 
 ### Cycle state machine
 
-Planned behaviour. Pause and reset are implemented in the firmware; the
-handle inputs are not wired yet.
+Planned behaviour. Start, pause and reset are implemented, on the web page and
+on the board buttons; the handle input is not wired yet.
 
 ```mermaid
 stateDiagram-v2
@@ -136,7 +138,7 @@ stateDiagram-v2
   Running --> Paused: pause (web, handle opened)
   Paused --> Running: resume (web)
   Running --> Idle: cycle time reaches the cycle length (default 85.5 s)
-  Running --> Idle: stop (web)
+  Running --> Idle: stop (API only)
   Paused --> Idle: reset (web)
   Running --> Idle: reset (web)
   Idle --> Idle: reset (web)
@@ -216,11 +218,16 @@ What has been checked on the real board, and how:
 | Pause freezes the cycle time and switches the outputs off, resume continues | Verified over the API |
 | Reset sets the cycle time to 0.0 s | Verified over the API |
 | OTA firmware and page upload | Verified |
+| Start button on GPIO 27 | Verified by the project owner on the breadboard |
+| GPIO outputs: off at power-up, channel 1 on in its window, off on pause and reset | Verified over the API |
+| Cycle length: refused while running, refused for a channel that ends too late, factory reset | Verified over the API |
 
-Not verified: relay outputs (none connected), start input (not wired), handle
-inputs (not wired), validation of reversed start and end times, the web page
-itself in a browser (except the access point from a phone), the simulator
-against the board, and the complete cycle over 85.5 s.
+Not verified: the LEDs on the breadboard (the outputs were checked over the API
+only), the pause and reset buttons on the board, relay outputs (none connected),
+the handle input (not wired), validation of reversed start and end times, the
+web page itself in a browser (except the access point from a phone), the
+simulator against the board, a complete cycle over the full cycle length, and
+the cycle length after a restart.
 
 ## Open decisions
 
