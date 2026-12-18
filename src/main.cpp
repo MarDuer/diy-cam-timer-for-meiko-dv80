@@ -127,6 +127,7 @@ void setup() {
   }
 
   loadChannels(timer.channels);
+  timer.cycle.setCycleDeciSec(loadCycleDeciSec());
   webBegin(timer);
   Serial.println("Web server started");
 }

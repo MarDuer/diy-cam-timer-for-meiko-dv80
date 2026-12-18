@@ -44,9 +44,15 @@ void Cycle::reset() {
 }
 
 void Cycle::update(uint32_t nowMs) {
-  if (active() && elapsedDs(nowMs) >= kCycleDeciSec) {
+  if (active() && elapsedDs(nowMs) >= cycleDs_) {
     stop(nowMs);
   }
+}
+
+bool Cycle::setCycleDeciSec(uint16_t cycleDs) {
+  if (running_) return false;
+  cycleDs_ = cycleDs;
+  return true;
 }
 
 uint16_t Cycle::elapsedDs(uint32_t nowMs) const {
@@ -55,5 +61,5 @@ uint16_t Cycle::elapsedDs(uint32_t nowMs) const {
   uint32_t reference = paused_ ? pausedAtMs_ : nowMs;
   uint32_t activeMs = (reference - startMs_) - pausedTotalMs_;
   uint32_t ds = activeMs / 100;
-  return ds >= kCycleDeciSec ? kCycleDeciSec : static_cast<uint16_t>(ds);
+  return ds >= cycleDs_ ? cycleDs_ : static_cast<uint16_t>(ds);
 }

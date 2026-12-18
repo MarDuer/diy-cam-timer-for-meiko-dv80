@@ -16,8 +16,9 @@ Decided by the project owner:
   the machine.
 - The configuration keeps **8 channels**. Three are used (cleaning agent, wash
   cycle, rinse aid); five are disabled but available for later use.
-- The cycle is **always 85.5 s**. It cannot be changed, because the old cam
-  motor cannot be reset.
+- The default cycle is **85.5 s**, the length of the current machine. The
+  service section of the web page can change it, for a different machine. The
+  change is only possible while the timer is idle.
 
 Open for the design: the timing of the cleaning agent and rinse aid relays
 within the cycle. See [Hardware](hardware.md) for the pin plan.

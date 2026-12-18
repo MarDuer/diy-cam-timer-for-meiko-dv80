@@ -23,7 +23,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 CHANNEL_COUNT = 8
-CYCLE_DECI_SEC = 855
+DEFAULT_CYCLE_DECI_SEC = 855
 WEB_USER = "admin"
 WEB_PASSWORD = "password"
 PAGE_PATH = Path(__file__).resolve().parents[2] / "data" / "index.html"
@@ -31,7 +31,7 @@ AP_NAME = "CamTimer"
 AP_IP = "192.168.4.1"
 SIM_STA_IP = "192.168.0.100"  # simulated address of the home network
 MSG_CHANNEL_FIELDS = "each channel needs enabled, permanent, start and end"
-MSG_RANGE = "start and end must be between 0 and 85.5 seconds"
+MSG_RANGE = "start and end must be between 0 and the cycle length"
 
 
 @dataclass
@@ -61,6 +61,7 @@ class Simulator:
         self.lock = threading.Lock()
         self.channels = [Channel() for _ in range(CHANNEL_COUNT)]
         self.sta_ssid: str | None = None
+        self.cycle_ds = DEFAULT_CYCLE_DECI_SEC
         self._start_s: float | None = None
         self._paused_at: float | None = None
         self._paused_total = 0.0
@@ -74,11 +75,11 @@ class Simulator:
             return self._frozen_ds
         reference = self._paused_at if self._paused_at is not None else time.monotonic()
         ds = int((reference - self._start_s - self._paused_total) * 10)
-        return min(max(ds, 0), CYCLE_DECI_SEC)
+        return min(max(ds, 0), self.cycle_ds)
 
     def _update(self) -> None:
-        if self._active() and self._elapsed_ds() >= CYCLE_DECI_SEC:
-            self._frozen_ds = CYCLE_DECI_SEC
+        if self._active() and self._elapsed_ds() >= self.cycle_ds:
+            self._frozen_ds = self.cycle_ds
             self._start_s = None
             self._paused_at = None
 
@@ -129,7 +130,7 @@ class Simulator:
                 "running": running,
                 "paused": paused,
                 "elapsedSec": elapsed / 10,
-                "cycleSec": CYCLE_DECI_SEC / 10,
+                "cycleSec": self.cycle_ds / 10,
                 "di1": False,
                 "outputs": [channel_on(c, elapsed, active) for c in self.channels],
             }
@@ -195,16 +196,43 @@ class Simulator:
                 for v in (start, end)
             ):
                 return 400, {"error": MSG_CHANNEL_FIELDS}
-            if not (0 <= start <= 85.5 and 0 <= end <= 85.5):
+            cycle_sec = self.cycle_ds / 10
+            if not (0 <= start <= cycle_sec and 0 <= end <= cycle_sec):
                 return 400, {"error": MSG_RANGE}
             start_ds, end_ds = round(start * 10), round(end * 10)
             if end_ds < start_ds:
                 return 400, {"error": "end must not be before start"}
+            if end_ds > self.cycle_ds:
+                number = len(next_channels) + 1
+                return 400, {
+                    "error": f"channel {number}: end is after the cycle length"
+                }
             next_channels.append(Channel(enabled, permanent, start_ds, end_ds))
 
         with self.lock:
             self.channels = next_channels
             return 200, {"channels": self._config_locked()}
+
+    def service(self) -> dict:
+        with self.lock:
+            return {
+                "cycleSec": self.cycle_ds / 10,
+                "defaultSec": DEFAULT_CYCLE_DECI_SEC / 10,
+                "running": self._start_s is not None,
+            }
+
+    def set_cycle_length(self, cycle_ds: int) -> tuple[int, dict]:
+        """Like the firmware: only while idle, and no channel may end after it."""
+        with self.lock:
+            if self._start_s is not None:
+                return 409, {"error": "stop the cycle before changing the cycle length"}
+            for number, ch in enumerate(self.channels, start=1):
+                if ch.end_ds > cycle_ds:
+                    return 400, {
+                        "error": f"channel {number} ends after the new cycle length"
+                    }
+            self.cycle_ds = cycle_ds
+        return 200, self.service()
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -264,6 +292,8 @@ class Handler(BaseHTTPRequestHandler):
             self._json(200, self.sim.status())
         elif self.path == "/api/wifi":
             self._json(200, self.sim.wifi())
+        elif self.path == "/api/service":
+            self._json(200, self.sim.service())
         else:
             self._json(404, {"error": "not found"})
 
@@ -288,6 +318,23 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/api/reset":
             self.sim.reset()
             return self._json(200, self.sim.status())
+        if self.path == "/api/service":
+            body = self._read_json()
+            sec = body.get("cycleSec") if isinstance(body, dict) else None
+            if not isinstance(sec, (int, float)) or isinstance(sec, bool):
+                return self._json(400, {"error": "cycleSec must be a number"})
+            if not 0 < sec <= 6553.5:
+                return self._json(
+                    400, {"error": "cycleSec must be greater than 0 and at most 6553.5"}
+                )
+            cycle_ds = round(sec * 10)
+            if cycle_ds == 0:
+                return self._json(400, {"error": "cycleSec must be at least 0.1"})
+            code, payload = self.sim.set_cycle_length(cycle_ds)
+            return self._json(code, payload)
+        if self.path == "/api/service/reset":
+            code, payload = self.sim.set_cycle_length(DEFAULT_CYCLE_DECI_SEC)
+            return self._json(code, payload)
         if self.path == "/api/resume":
             self.sim.resume()
             return self._json(200, self.sim.status())

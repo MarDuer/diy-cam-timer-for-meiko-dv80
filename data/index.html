@@ -478,6 +478,30 @@
       display: block;
     }
 
+    .service-panel {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.9rem;
+    }
+
+    .service-panel[hidden] {
+      display: none;
+    }
+
+    .service-panel input {
+      width: 110px;
+      padding: 5px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
     .wifi-form {
       display: flex;
       flex-wrap: wrap;
@@ -510,7 +534,7 @@
 <body>
   <header>
     <h1>SCHALTWERK-KONFIGURATOR &amp; LIVE-ZUSTAND // KANÄLE 1–8</h1>
-    <div class="meta">Zykluszeit: 85,5 s · 8 Kanäle (nicht alle belegt)</div>
+    <div class="meta" id="cycle-meta">Zykluszeit: 85,5 s · 8 Kanäle (nicht alle belegt)</div>
   </header>
 
   <main class="container">
@@ -518,7 +542,7 @@
       <div class="live-toolbar">
         <div class="live-readout">
           <span class="pill" id="run-pill">BEREIT / STOPP</span>
-          <span>Zykluszeit: <strong id="live-time">0,0 s</strong> / 85,5 s</span>
+          <span>Zykluszeit: <strong id="live-time">0,0 s</strong> / <span id="live-cycle">85,5 s</span></span>
           <span>Start-Eingang (DI1): <strong id="live-di1">AUS</strong></span>
         </div>
         <div class="actions">
@@ -537,7 +561,7 @@
 
     <section class="panel">
       <div class="panel-top">
-        <h2>Schaltzeiten (0,0 s – 85,5 s)</h2>
+        <h2 id="cycle-title">Schaltzeiten (0,0 s – 85,5 s)</h2>
       </div>
 
       <div class="timeline-area" id="timeline-area">
@@ -556,6 +580,18 @@
       </div>
 
       <pre class="json-out" id="json-out"></pre>
+
+      <div class="service-panel" id="service-panel" hidden>
+        <strong>Service: Zykluszeit</strong>
+        <label>Sekunden:
+          <input type="number" id="service-cycle" min="0.1" step="0.1" />
+        </label>
+        <span>Werkseinstellung: <span id="service-default">85,5 s</span></span>
+        <div class="actions">
+          <button type="button" class="btn primary" id="btn-service-save">Zykluszeit speichern</button>
+          <button type="button" class="btn" id="btn-service-reset">Werkseinstellung</button>
+        </div>
+      </div>
     </section>
     <section class="panel">
       <div class="panel-top">
@@ -579,7 +615,7 @@
   </main>
 
   <script>
-    const CYCLE_SECONDS = 85.5;
+    let CYCLE_SECONDS = 85.5;
     const CHANNEL_COUNT = 8;
     const COLORS = [
       "#2563eb",
@@ -602,8 +638,9 @@
       }))
     };
 
-    function cloneDefaultState() {
+    function cloneDefaultState(cycleSec = 85.5) {
       return {
+        cycleSec,
         channels: DEFAULT_STATE.channels.map((c) => ({ ...c }))
       };
     }
@@ -730,7 +767,7 @@
       const endLbl = document.createElement("div");
       endLbl.className = "ruler-label end-lbl";
       endLbl.style.left = "100%";
-      endLbl.textContent = "85,5 s";
+      endLbl.textContent = `${formatSec(CYCLE_SECONDS)} s`;
       rulerEl.appendChild(endLbl);
     }
 
@@ -883,11 +920,11 @@
             <span class="time-fields">
               <label class="field">
                 <span>Start (s):</span>
-                <input type="number" class="inp-start" min="0" max="85.5" step="0.1" />
+                <input type="number" class="inp-start" min="0" max="${CYCLE_SECONDS}" step="0.1" />
               </label>
               <label class="field" style="margin-left:10px;">
                 <span>Ende (s):</span>
-                <input type="number" class="inp-end" min="0" max="85.5" step="0.1" />
+                <input type="number" class="inp-end" min="0" max="${CYCLE_SECONDS}" step="0.1" />
               </label>
               <button type="button" class="btn-apply" style="margin-left:10px;">Übernehmen</button>
             </span>
@@ -947,7 +984,14 @@
     async function apiRequest(path, options) {
       const res = await fetch(path, { cache: "no-store", ...options });
       if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
+        let message = `HTTP ${res.status}`;
+        try {
+          const body = await res.json();
+          if (body && body.error) message = body.error;
+        } catch (_) {
+          // keep the HTTP status as message
+        }
+        throw new Error(message);
       }
       return res.json();
     }
@@ -1061,7 +1105,7 @@
     });
 
     document.getElementById("btn-reset").addEventListener("click", () => {
-      state = cloneDefaultState();
+      state = cloneDefaultState(state.cycleSec);
       buildChannels();
       applyLiveOutputs(0.0, false, false);
       statusEl.textContent = "Zurückgesetzt (noch nicht gespeichert).";
@@ -1069,6 +1113,7 @@
 
     document.getElementById("btn-toggle-json").addEventListener("click", () => {
       jsonOutEl.classList.toggle("visible");
+      document.getElementById("service-panel").hidden = !jsonOutEl.classList.contains("visible");
       if (jsonOutEl.classList.contains("visible")) {
         jsonOutEl.textContent = JSON.stringify(state, null, 2);
       }
@@ -1119,6 +1164,59 @@
         statusEl.textContent = "Gerät nicht erreichbar – Konfiguration nicht geladen.";
       }
     }
+
+    // Changes the cycle length shown on the page and rebuilds the timeline.
+    function setCycleLength(sec) {
+      CYCLE_SECONDS = sec;
+      state.cycleSec = sec;
+      const text = `${formatSec(sec)} s`;
+      document.getElementById("cycle-meta").textContent =
+        `Zykluszeit: ${text} · 8 Kanäle (nicht alle belegt)`;
+      document.getElementById("cycle-title").textContent =
+        `Schaltzeiten (0,0 s – ${text})`;
+      document.getElementById("live-cycle").textContent = text;
+      buildRuler();
+      buildChannels();
+      applyLiveOutputs(live.elapsedSec, live.running, live.di1Active);
+    }
+
+    async function loadService() {
+      try {
+        const svc = await apiRequest("/api/service");
+        document.getElementById("service-cycle").value = svc.cycleSec.toFixed(1);
+        document.getElementById("service-default").textContent = `${formatSec(svc.defaultSec)} s`;
+        setCycleLength(svc.cycleSec);
+      } catch (_) {
+        statusEl.textContent = "Service-Einstellungen nicht geladen.";
+      }
+    }
+
+    document.getElementById("btn-service-save").addEventListener("click", async () => {
+      const sec = Number(document.getElementById("service-cycle").value);
+      try {
+        const svc = await apiRequest("/api/service", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ cycleSec: sec })
+        });
+        document.getElementById("service-cycle").value = svc.cycleSec.toFixed(1);
+        setCycleLength(svc.cycleSec);
+        statusEl.textContent = `Zykluszeit gespeichert: ${formatSec(svc.cycleSec)} s.`;
+      } catch (err) {
+        statusEl.textContent = `Zykluszeit nicht gespeichert: ${err.message}`;
+      }
+    });
+
+    document.getElementById("btn-service-reset").addEventListener("click", async () => {
+      try {
+        const svc = await apiRequest("/api/service/reset", { method: "POST" });
+        document.getElementById("service-cycle").value = svc.cycleSec.toFixed(1);
+        setCycleLength(svc.cycleSec);
+        statusEl.textContent = `Werkseinstellung gesetzt: ${formatSec(svc.cycleSec)} s.`;
+      } catch (err) {
+        statusEl.textContent = `Werkseinstellung nicht gesetzt: ${err.message}`;
+      }
+    });
 
     function renderWifi(w) {
       const sta = w.sta || {};
@@ -1176,8 +1274,7 @@
     buildChannels();
     applyLiveOutputs(0.0, false, false);
     loadWifi();
-    loadInitialConfig();
-    pollServerOnce();
+    loadService().then(loadInitialConfig).then(pollServerOnce);
   </script>
 </body>
 </html>

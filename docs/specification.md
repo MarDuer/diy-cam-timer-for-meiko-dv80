@@ -28,7 +28,7 @@ that explains it in more detail.
 | SC-1 | The timer replaces the mechanical cam timer of a MEIKO DV 80 | Implemented | [MEIKO DV 80](meiko-dv80.md) |
 | SC-2 | The timer controls three relays: cleaning agent, wash cycle and rinse aid | Planned | [MEIKO DV 80](meiko-dv80.md) |
 | SC-3 | Heating and filling are not controlled by the timer; they stay manual | Planned | [MEIKO DV 80](meiko-dv80.md) |
-| SC-4 | The cycle is always 85.5 s. It cannot be changed, because the old cam motor cannot be reset | Implemented | [MEIKO DV 80](meiko-dv80.md) |
+| SC-4 | The default cycle is 85.5 s, the length of the current machine. The service section of the web page can change it; it is stored on the board and the default is restored by "Werkseinstellung" | Implemented | [MEIKO DV 80](meiko-dv80.md) |
 | SC-5 | Timing of the cleaning agent and rinse aid relays within the cycle | Open | [Open decisions](#open-decisions) |
 
 ## Hardware and power
@@ -53,25 +53,29 @@ that explains it in more detail.
 
 | ID | Requirement | Status | Source |
 |---|---|---|---|
-| CY-1 | The cycle runs 85.5 s and then stops by itself | Implemented | [Development](development.md) |
+| CY-1 | The cycle runs for the configured cycle length (default 85.5 s) and then stops by itself | Implemented | [Development](development.md) |
 | CY-2 | The cycle is started from the web page (`/api/start`) or by the start button (GPIO 27) | Implemented | [Development](development.md) |
 | CY-3 | Closing the machine handle starts a cycle from zero | Planned | [Open decisions](#open-decisions) |
 | CY-4 | Opening the machine handle only breaks (pauses) the cycle; it never resets it | Planned | [Open decisions](#open-decisions) |
 | CY-5 | Pause freezes the cycle time and switches all outputs off; resume continues from the same point | Implemented | [Development](development.md) |
-| CY-6 | Paused time is not counted toward the 85.5 s | Implemented | [Development](development.md) |
+| CY-6 | Paused time is not counted toward the cycle length | Implemented | [Development](development.md) |
 | CY-7 | Reset stops the cycle and sets the cycle time back to 0.0 s | Implemented | [Development](development.md) |
 | CY-8 | A separate reset button in the web interface performs the reset (not the handle) | Implemented | [Development](development.md) |
 | CY-9 | Starting while paused has no effect; the cycle is continued with resume or reset | Implemented | [Development](development.md) |
-| CY-10 | The cycle time is shown in seconds with one decimal (0.0 to 85.5 s) | Implemented | [Development](development.md) |
+| CY-10 | The cycle time is shown in seconds with one decimal, up to the cycle length | Implemented | [Development](development.md) |
 | CY-11 | Each channel is on when the cycle is active, the time is inside its start and end, and the channel is enabled | Implemented | [Development](development.md) |
 | CY-12 | A permanent-on flag switches a channel on regardless of the cycle | Implemented | [Development](development.md) |
+| CY-13 | The cycle length can be changed in the service section of the web page, without a separate password | Implemented | [Development](development.md) |
+| CY-14 | The cycle length can only be changed while no cycle is running or paused | Implemented | [Development](development.md) |
+| CY-15 | A channel that ends after the new cycle length blocks the change; the message names the channel | Implemented | [Development](development.md) |
+| CY-16 | The cycle length has no range restriction beyond a positive value up to 6553.5 s (the storage limit) | Implemented | [Development](development.md) |
 
 ## Channels and configuration
 
 | ID | Requirement | Status | Source |
 |---|---|---|---|
 | CF-1 | Eight channels are prepared; three are used (cleaning agent, wash cycle, rinse aid), five are disabled but available | Implemented | [MEIKO DV 80](meiko-dv80.md) |
-| CF-2 | Each channel has enabled, permanent, start and end; start and end are between 0.0 and 85.5 s with 0.1 s resolution | Implemented | [Development](development.md) |
+| CF-2 | Each channel has enabled, permanent, start and end; start and end are between 0.0 and the cycle length, with 0.1 s resolution | Implemented | [Development](development.md) |
 | CF-3 | The configuration is rejected when start is after end or when a value is out of range | Implemented | [Development](development.md) |
 | CF-4 | Enabled flags, start and end are stored on the board and survive a restart | Implemented | [Development](development.md) |
 | CF-5 | The permanent flag is not stored: all outputs are off after power-up | Implemented | [Development](development.md) |
@@ -131,7 +135,7 @@ stateDiagram-v2
   Idle --> Running: start (web, handle closed)
   Running --> Paused: pause (web, handle opened)
   Paused --> Running: resume (web)
-  Running --> Idle: cycle time reaches 85.5 s
+  Running --> Idle: cycle time reaches the cycle length (default 85.5 s)
   Running --> Idle: stop (web)
   Paused --> Idle: reset (web)
   Running --> Idle: reset (web)

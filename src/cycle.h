@@ -1,4 +1,4 @@
-// Cycle logic of the cam timer: channel outputs and the 85.5 s cycle.
+// Cycle logic of the cam timer: channel outputs and the cycle.
 // Pure logic, no hardware access, so it can be tested without the board.
 
 #pragma once
@@ -6,8 +6,8 @@
 #include <Arduino.h>
 
 constexpr uint8_t kChannelCount = 8;
-// Length of one cycle in tenths of a second (85.5 s).
-constexpr uint16_t kCycleDeciSec = 855;
+// Default length of one cycle in tenths of a second (85.5 s, the machine).
+constexpr uint16_t kDefaultCycleDeciSec = 855;
 
 struct Channel {
   bool enabled = false;
@@ -32,10 +32,15 @@ class Cycle {
   void pause(uint32_t nowMs);
   // Continues a paused cycle from the same point.
   void resume(uint32_t nowMs);
-  // Ends the cycle by itself after kCycleDeciSec.
+  // Ends the cycle by itself when the cycle length is reached.
   void update(uint32_t nowMs);
   // Stops the cycle and sets the cycle time back to zero.
   void reset();
+
+  // Length of the cycle in tenths of a second. Can only change while idle.
+  // Returns false when a cycle is running or paused.
+  bool setCycleDeciSec(uint16_t cycleDs);
+  uint16_t cycleDeciSec() const { return cycleDs_; }
 
   bool running() const { return running_; }
   bool paused() const { return paused_; }
@@ -50,6 +55,7 @@ class Cycle {
   uint32_t pausedAtMs_ = 0;
   uint32_t pausedTotalMs_ = 0;
   uint16_t frozenDs_ = 0;
+  uint16_t cycleDs_ = kDefaultCycleDeciSec;
 };
 
 struct TimerState {

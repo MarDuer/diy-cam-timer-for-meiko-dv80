@@ -6,6 +6,7 @@ namespace {
 
 constexpr char kNamespace[] = "cam-timer";
 constexpr char kChannelsKey[] = "channels";
+constexpr char kCycleKey[] = "cycleDs";
 
 // Stored form of a channel. Kept separate from Channel so that the runtime
 // struct can change without changing what is already on the board.
@@ -52,5 +53,20 @@ void saveChannels(const Channel channels[kChannelCount]) {
   Preferences prefs;
   prefs.begin(kNamespace, false);
   prefs.putBytes(kChannelsKey, stored, kStoredSize);
+  prefs.end();
+}
+
+uint16_t loadCycleDeciSec() {
+  Preferences prefs;
+  prefs.begin(kNamespace, true);  // read-only
+  uint16_t cycleDs = prefs.getUShort(kCycleKey, kDefaultCycleDeciSec);
+  prefs.end();
+  return cycleDs;
+}
+
+void saveCycleDeciSec(uint16_t cycleDs) {
+  Preferences prefs;
+  prefs.begin(kNamespace, false);
+  prefs.putUShort(kCycleKey, cycleDs);
   prefs.end();
 }

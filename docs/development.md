@@ -35,7 +35,7 @@ is a Python tool, so it runs from the same `.venv` as everything else
 |---|---|
 | `platformio.ini` | Board, framework and serial settings (one environment: `esp32dev`) |
 | `src/main.cpp` | Firmware: Wi-Fi setup, OTA, start input, LED, status |
-| `src/cycle.*` | Channel outputs and the 85.5 s cycle (pure logic) |
+| `src/cycle.*` | Channel outputs and the cycle (pure logic, configurable length) |
 | `src/settings.*` | Persistent channel configuration (flash) |
 | `src/web.*` | Web page and JSON API |
 | `data/index.html` | Configuration web page (stored in LittleFS on the board) |
@@ -121,6 +121,9 @@ network), after login (user `admin`, password `password`).
 | `/api/pause` | POST | Pause the cycle: cycle time freezes and all outputs go off |
 | `/api/resume` | POST | Continue a paused cycle from the same point |
 | `/api/reset` | POST | Stop the cycle and set the cycle time back to 0.0 s |
+| `/api/service` | GET | Cycle length, factory default and whether a cycle runs |
+| `/api/service` | POST | Set the cycle length (`cycleSec`); only while idle, no channel may end after it |
+| `/api/service/reset` | POST | Restore the factory cycle length of 85.5 s |
 | `/api/wifi` | GET | Access point and home Wi-Fi status |
 | `/api/wifi` | POST | Connect to a home Wi-Fi (`ssid`, `password`), stored on the board |
 | `/api/wifi/forget` | POST | Erase the stored home Wi-Fi |
@@ -130,7 +133,7 @@ prepared; not all have to be used. Saved channel times and enabled flags are
 stored in the board's flash and survive a restart. The permanent flag is not
 stored: all outputs are off after power-up.
 
-The cycle runs 85.5 s and then stops. Pause freezes the cycle time and switches all
+The cycle runs for the cycle length (default 85.5 s) and then stops. Pause freezes the cycle time and switches all
 outputs off; resume continues from the same point. Paused time is not counted.
 Reset stops the cycle and sets the time back to 0.0 s. Planned: the handle
 will only pause the cycle, not reset it. The start input is GPIO 27 (active

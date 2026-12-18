@@ -13,7 +13,6 @@ namespace {
 constexpr char kWebUser[] = "admin";
 constexpr char kWebPassword[] = "password";
 constexpr char kPagePath[] = "/index.html";
-constexpr float kCycleSeconds = kCycleDeciSec / 10.0f;
 
 WebServer server(80);
 TimerState* state = nullptr;
@@ -58,7 +57,7 @@ void writeStatus(JsonDocument& doc) {
   doc["running"] = running;
   doc["paused"] = state->cycle.paused();
   doc["elapsedSec"] = elapsed / 10.0f;
-  doc["cycleSec"] = kCycleSeconds;
+  doc["cycleSec"] = state->cycle.cycleDeciSec() / 10.0f;
   doc["di1"] = state->startInputActive;
   JsonArray outputs = doc["outputs"].to<JsonArray>();
   for (uint8_t i = 0; i < kChannelCount; i++) {
@@ -66,10 +65,10 @@ void writeStatus(JsonDocument& doc) {
   }
 }
 
-// Converts seconds (0.0 to 85.5) into tenths of a second. Returns false when
-// the value is out of range.
-bool toDeciSec(float sec, uint16_t& out) {
-  if (sec < 0.0f || sec > kCycleSeconds) return false;
+// Converts seconds into tenths of a second. Returns false when the value is
+// outside 0 to the cycle length.
+bool toDeciSec(float sec, uint16_t cycleDs, uint16_t& out) {
+  if (sec < 0.0f || sec > cycleDs / 10.0f) return false;
   out = static_cast<uint16_t>(lroundf(sec * 10.0f));
   return true;
 }
@@ -118,9 +117,15 @@ void handlePostConfig() {
     Channel& ch = next[index++];
     ch.enabled = obj["enabled"].as<bool>();
     ch.permanent = obj["permanent"].as<bool>();
-    if (!toDeciSec(obj["start"].as<float>(), ch.startDs) ||
-        !toDeciSec(obj["end"].as<float>(), ch.endDs)) {
-      sendError(400, "start and end must be between 0 and 85.5 seconds");
+    uint16_t cycleDs = state->cycle.cycleDeciSec();
+    if (!toDeciSec(obj["start"].as<float>(), cycleDs, ch.startDs) ||
+        !toDeciSec(obj["end"].as<float>(), cycleDs, ch.endDs)) {
+      sendError(400, "start and end must be between 0 and the cycle length");
+      return;
+    }
+    if (ch.endDs > cycleDs) {
+      String message = "channel " + String(index) + ": end is after the cycle length";
+      sendError(400, message.c_str());
       return;
     }
     if (ch.endDs < ch.startDs) {
@@ -236,6 +241,80 @@ void handleResume() {
   sendJson(200, doc);
 }
 
+void writeService(JsonDocument& doc) {
+  doc["cycleSec"] = state->cycle.cycleDeciSec() / 10.0f;
+  doc["defaultSec"] = kDefaultCycleDeciSec / 10.0f;
+  doc["running"] = state->cycle.running();
+}
+
+// Checks that no channel ends after the given cycle length. Returns false and
+// answers with an error otherwise.
+bool channelsFitCycle(uint16_t cycleDs) {
+  for (uint8_t i = 0; i < kChannelCount; i++) {
+    if (state->channels[i].endDs > cycleDs) {
+      String message = "channel " + String(i + 1) + " ends after the new cycle length";
+      sendError(400, message.c_str());
+      return false;
+    }
+  }
+  return true;
+}
+
+// Applies a cycle length (tenths of a second) and stores it on the board.
+void applyCycleLength(uint16_t cycleDs) {
+  state->cycle.setCycleDeciSec(cycleDs);
+  saveCycleDeciSec(cycleDs);
+  JsonDocument doc;
+  writeService(doc);
+  sendJson(200, doc);
+}
+
+void handleGetService() {
+  if (!requireAuth()) return;
+  JsonDocument doc;
+  writeService(doc);
+  sendJson(200, doc);
+}
+
+void handlePostService() {
+  if (!requireAuth()) return;
+  if (state->cycle.running()) {
+    sendError(409, "stop the cycle before changing the cycle length");
+    return;
+  }
+  JsonDocument in;
+  if (deserializeJson(in, server.arg("plain"))) {
+    sendError(400, "invalid JSON");
+    return;
+  }
+  if (!in["cycleSec"].is<float>()) {
+    sendError(400, "cycleSec must be a number");
+    return;
+  }
+  float sec = in["cycleSec"].as<float>();
+  if (!(sec > 0.0f) || sec > 6553.5f) {
+    sendError(400, "cycleSec must be greater than 0 and at most 6553.5");
+    return;
+  }
+  uint16_t cycleDs = static_cast<uint16_t>(lroundf(sec * 10.0f));
+  if (cycleDs == 0) {
+    sendError(400, "cycleSec must be at least 0.1");
+    return;
+  }
+  if (!channelsFitCycle(cycleDs)) return;
+  applyCycleLength(cycleDs);
+}
+
+void handleResetService() {
+  if (!requireAuth()) return;
+  if (state->cycle.running()) {
+    sendError(409, "stop the cycle before changing the cycle length");
+    return;
+  }
+  if (!channelsFitCycle(kDefaultCycleDeciSec)) return;
+  applyCycleLength(kDefaultCycleDeciSec);
+}
+
 void handleNotFound() {
   if (!requireAuth()) return;
   sendError(404, "not found");
@@ -259,6 +338,9 @@ void webBegin(TimerState& timerState) {
   server.on("/api/pause", HTTP_POST, handlePause);
   server.on("/api/resume", HTTP_POST, handleResume);
   server.on("/api/reset", HTTP_POST, handleReset);
+  server.on("/api/service", HTTP_GET, handleGetService);
+  server.on("/api/service", HTTP_POST, handlePostService);
+  server.on("/api/service/reset", HTTP_POST, handleResetService);
   server.on("/api/wifi", HTTP_GET, handleGetWifi);
   server.on("/api/wifi", HTTP_POST, handlePostWifi);
   server.on("/api/wifi/forget", HTTP_POST, handleForgetWifi);
