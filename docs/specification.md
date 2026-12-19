@@ -36,7 +36,12 @@ that explains it in more detail.
 | ID | Requirement | Status | Source |
 |---|---|---|---|
 | HW-1 | Current development board: ESP32 DevKit with ESP-WROOM-32 (PlatformIO board `esp32dev`) | Implemented | [Hardware](hardware.md) |
-| HW-2 | Later target board: Waveshare Industrial 8-channel ESP32-S3 relay module; relays probably behind an I2C expander, to be verified | Planned | [Hardware](hardware.md) |
+| HW-2 | Later target board: Waveshare ESP32-S3-ETH-8DI-8RO; firmware builds, not tested on the board | Partly | [Hardware](hardware.md) |
+| HW-14 | The board is selected at build time with one define (`BOARD_ESP32_DEVKIT` or `BOARD_WAVESHARE_ESP32S3_8DI8RO`); the pin map is in `src/board.h` | Implemented | [Hardware](hardware.md) |
+| HW-15 | On the Waveshare board the eight channel outputs are the eight relays on the TCA9554 I2C expander | Partly | [Hardware](hardware.md) |
+| HW-16 | On the Waveshare board the start, pause and reset buttons are the digital inputs DI1 to DI3 (isolated) | Partly | [Hardware](hardware.md) |
+| HW-17 | The status LED on the Waveshare board is the RGB LED on GPIO 38 | Partly | [Hardware](hardware.md) |
+| HW-18 | Waveshare values not stated in the documentation (I2C address, relay and input polarity, flash size) are measured on the board before use | Planned | [Hardware](hardware.md) |
 | HW-3 | The ESP has its own power supply and stays powered when the machine handle is opened | Planned | [Hardware](hardware.md) |
 | HW-4 | The output pins are hidden behind one output module with one backend per board | Partly | [Hardware](hardware.md) |
 | HW-5 | Breadboard test: one LED per channel output through a 330 Ω resistor | Partly | [Hardware](hardware.md) |

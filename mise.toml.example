@@ -126,6 +126,18 @@ run = "uv run python tools/simulator/server.py"
 description = "Compile and upload the firmware over Wi-Fi to cam-timer.local"
 run = "uv run pio run -e esp32dev-ota --target upload"
 
+[tasks."fw:build:waveshare"]
+description = "Compile the firmware for the Waveshare ESP32-S3-ETH-8DI-8RO"
+run = "uv run pio run -e waveshare-s3"
+
+[tasks."fw:upload:waveshare"]
+description = "Compile and flash the Waveshare board over USB"
+run = "uv run pio run -e waveshare-s3 --target upload"
+
+[tasks."fw:ota:waveshare"]
+description = "Compile and flash the Waveshare board over Wi-Fi (OTA)"
+run = "uv run pio run -e waveshare-s3-ota --target upload"
+
 [tasks."fw:monitor"]
 description = "Show the serial output of the ESP32 (Ctrl+C to exit)"
 run = "uv run pio device monitor"

@@ -14,6 +14,7 @@
 #include <ArduinoOTA.h>
 #include <LittleFS.h>
 
+#include "board.h"
 #include "buttons.h"
 #include "cycle.h"
 #include "network.h"
@@ -23,28 +24,20 @@
 
 namespace {
 
-// On-board LED of the ESP32 DevKit (GPIO 2).
-constexpr uint8_t kLedPin = 2;
-// BOOT button of the ESP32 DevKit (GPIO 0), active LOW.
-constexpr uint8_t kButtonPin = 0;
 constexpr uint32_t kButtonHoldMs = 3000;
 constexpr uint32_t kBlinkIntervalMs = 500;
-// Start button (DI1) of the cycle, active LOW: closing the machine handle or a
-// button to GND starts a new cycle from zero.
-constexpr uint8_t kStartInputPin = 27;
-// Pause button, active LOW: toggles pause and resume of the running cycle.
-constexpr uint8_t kPauseButtonPin = 33;
-// Reset button, active LOW: stops the cycle and sets the time back to zero.
-constexpr uint8_t kResetButtonPin = 4;
 
 constexpr char kOtaHostName[] = "cam-timer";
 // Password of OTA updates (same as the access point and the web interface).
 constexpr char kOtaPassword[] = "password";
 
 TimerState timer;
-Button startButton(kStartInputPin);
-Button pauseButton(kPauseButtonPin);
-Button resetButton(kResetButtonPin);
+// Start button: starts a new cycle from zero (machine handle or a button).
+Button startButton(kStartButtonPin, kButtonActiveLow, kButtonMode);
+// Pause button: toggles pause and resume of the running cycle.
+Button pauseButton(kPauseButtonPin, kButtonActiveLow, kButtonMode);
+// Reset button: stops the cycle and sets the time back to zero.
+Button resetButton(kResetButtonPin, kButtonActiveLow, kButtonMode);
 
 bool ledOn = false;
 uint32_t lastBlinkMs = 0;
@@ -54,12 +47,12 @@ void updateLed() {
   if (millis() - lastBlinkMs >= kBlinkIntervalMs) {
     lastBlinkMs = millis();
     ledOn = !ledOn;
-    digitalWrite(kLedPin, ledOn ? HIGH : LOW);
+    boardStatusLed(ledOn);
   }
 }
 
 void checkWifiButton() {
-  if (digitalRead(kButtonPin) == LOW) {
+  if (digitalRead(kBootButtonPin) == LOW) {
     if (buttonPressedSinceMs == 0) {
       buttonPressedSinceMs = millis();
     } else if (millis() - buttonPressedSinceMs >= kButtonHoldMs) {
@@ -107,13 +100,13 @@ void setup() {
   // Outputs first: all channels off before any other start-up step.
   outputsBegin();
 
-  pinMode(kLedPin, OUTPUT);
-  pinMode(kButtonPin, INPUT_PULLUP);
+  boardStatusLedBegin();
+  pinMode(kBootButtonPin, INPUT_PULLUP);
   startButton.begin();
   pauseButton.begin();
   resetButton.begin();
   Serial.begin(115200);
-  Serial.println("cam timer firmware started");
+  Serial.printf("cam timer firmware started (%s)\n", kBoardName);
 
   networkBegin();
 

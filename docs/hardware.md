@@ -10,7 +10,42 @@ channel outputs are driven. Pins marked "planned" are not wired yet.
 | Board | Status | PlatformIO board | Notes |
 |---|---|---|---|
 | ESP32 38-pin DevKit, generic (ESP-WROOM-32, CP2104 USB bridge) | Current, for development | `esp32dev` | Outputs go to LEDs on a breadboard. Pinout source: [ESPboards, 38-pin DevKit](https://www.espboards.dev/esp32/esp32-38pin-devkit-generic/) |
-| Waveshare Industrial 8-Channel ESP32-S3 WiFi Relay Module | Later, for the timer | not yet defined | Relays are probably controlled via an I2C expander; to verify for the exact module |
+| Waveshare ESP32-S3-ETH-8DI-8RO (SKU 31130) | Later target, for the timer | `waveshare-s3` (build flag `BOARD_WAVESHARE_ESP32S3_8DI8RO`) | Firmware builds; not tested on the board yet. See [Waveshare pin map](#waveshare-pin-map) |
+
+## Waveshare pin map
+
+Source: [Waveshare documentation of the ESP32-S3-ETH-8DI-8RO](https://docs.waveshare.com/ESP32-S3-ETH-8DI-8RO).
+The firmware selects this board with the build flag `BOARD_WAVESHARE_ESP32S3_8DI8RO`
+(`src/board.h`). On this board the **eight channel outputs are the eight relays**;
+the LEDs of the breadboard test apply to the DevKit only.
+
+| Function | GPIO / chip | Use in the firmware |
+|---|---|---|
+| Relays 1 to 8 | TCA9554 I2C IO expander, data GPIO 42, clock GPIO 41 | Channel outputs 1 to 8 |
+| Digital input DI1 | GPIO 4 (isolated) | Start button |
+| Digital input DI2 | GPIO 5 (isolated) | Pause button |
+| Digital input DI3 | GPIO 6 (isolated) | Reset button |
+| Digital inputs DI4 to DI8 | GPIO 7 to 11 | Free; DI4 is the candidate for the machine handle |
+| RGB LED (WS2812) | GPIO 38 | Status LED (dim green while the timer runs) |
+| BOOT button | GPIO 0 | Hold 3 s: erase the home Wi-Fi |
+| RTC (PCF85063) | GPIO 40 (interrupt), shares GPIO 41 and 42 | Not used |
+| Ethernet (W5500) | GPIO 12 to 16, SPI | Not used; Wi-Fi is used |
+| RS485 | GPIO 17 and 18 | Not used |
+| Buzzer | GPIO 46 | Not used |
+| TF card | GPIO 45, 47, 48 | Not used |
+| USB | GPIO 19 and 20 (native USB) | Upload and serial |
+| Reserved | GPIO 33 to 37 | Internally used, not used |
+
+**Not stated in the documentation, to be measured on the board:**
+
+- the TCA9554 I2C address (the firmware assumes `0x20`; the boot log shows whether the expander answers)
+- the relay polarity (the firmware assumes high = on)
+- the polarity and pull mode of the digital inputs (the firmware assumes active HIGH with a pull-down)
+- the flash and PSRAM size (the firmware assumes 16 MB flash, the name of the Waveshare parameter set)
+
+**Safety note:** the expander powers up with its pins as inputs. Until the
+firmware writes the output register, the relay state depends on the board's
+hardware. Check on the board whether the relays are off during power-up.
 
 ## Pins of the ESP32 DevKit
 
@@ -67,7 +102,7 @@ logic. This keeps the board-specific part small:
 - **Interface** (implemented, `src/outputs.h`): `outputsBegin()` and
   `outputsSet(states[8])`.
 - **Backend per board**: direct GPIO for the DevKit (implemented, `src/outputs.cpp`),
-  I2C expander for the Waveshare module (planned). Each PlatformIO environment compiles only its own
+  I2C expander for the Waveshare module (implemented, not tested on the board). Each PlatformIO environment compiles only its own
   backend.
 - **Safety rule:** `outputsBegin()` is the first call in `setup()` and
   switches all outputs off before Wi-Fi starts. After power-up every output is

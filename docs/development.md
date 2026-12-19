@@ -27,6 +27,17 @@ The environment is created by uv. Do not create or edit `.venv` by hand.
 
 ## Firmware (PlatformIO)
 
+Environments in `platformio.ini`:
+
+| Environment | Board | Build flag | Tasks |
+|---|---|---|---|
+| `esp32dev` | ESP32 38-pin DevKit | `BOARD_ESP32_DEVKIT` | `fw:build`, `fw:upload`, `fw:ota` |
+| `waveshare-s3` | Waveshare ESP32-S3-ETH-8DI-8RO | `BOARD_WAVESHARE_ESP32S3_8DI8RO` | `fw:build:waveshare`, `fw:upload:waveshare`, `fw:ota:waveshare` |
+
+The board define selects the pin map in `src/board.h` and the output backend in
+`src/outputs.cpp`. The rest of the firmware is shared. Pins and board-specific
+values are described in [Hardware](hardware.md).
+
 The ESP32 firmware is built with [PlatformIO](https://platformio.org/). PlatformIO
 is a Python tool, so it runs from the same `.venv` as everything else
 (`uv run pio …`).
