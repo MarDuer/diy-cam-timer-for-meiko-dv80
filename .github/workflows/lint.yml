@@ -25,7 +25,7 @@ jobs:
       # contains no secrets — those live in mise.local.toml, which is not in
       # the repository.
       - name: Set up tools
-        uses: jdx/mise-action@v2
+        uses: jdx/mise-action@v5
 
       # uv installs the Python tools from [dependency-groups].dev.
       # --frozen fails when uv.lock does not match pyproject.toml: a dependency

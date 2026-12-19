@@ -25,7 +25,7 @@ jobs:
 
       # Installs the tools pinned in mise.toml (uv included).
       - name: Set up tools
-        uses: jdx/mise-action@v2
+        uses: jdx/mise-action@v5
 
       # uv installs PlatformIO from the locked dependencies.
       - name: Set up Python environment
@@ -33,7 +33,7 @@ jobs:
 
       # The toolchains and the Arduino framework are large; keep them between runs.
       - name: Cache PlatformIO packages
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.platformio
           key: platformio-${{ matrix.env }}-${{ hashFiles('platformio.ini', 'uv.lock') }}
@@ -45,7 +45,7 @@ jobs:
         run: uv run pio run -e ${{ matrix.env }} -t buildfs
 
       - name: Upload binaries
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: firmware-${{ matrix.env }}
           path: |

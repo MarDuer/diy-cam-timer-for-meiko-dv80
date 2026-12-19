@@ -24,7 +24,7 @@ jobs:
 
       # Installs the tools pinned in mise.toml (uv included).
       - name: Set up tools
-        uses: jdx/mise-action@v2
+        uses: jdx/mise-action@v5
 
       # The docs build needs the Zensical version pinned in uv.lock.
       - name: Set up Python environment
