@@ -1,0 +1,54 @@
+name: firmware
+
+# Builds the firmware for both boards and uploads the binaries as artifacts:
+# firmware.bin (program) and littlefs.bin (web page). Runs on pushes to main and
+# feature branches, on pull requests and on demand.
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [esp32dev, waveshare-s3]
+    steps:
+      - uses: actions/checkout@v7
+
+      # Installs the tools pinned in mise.toml (uv included).
+      - name: Set up tools
+        uses: jdx/mise-action@v5
+
+      # uv installs PlatformIO from the locked dependencies.
+      - name: Set up Python environment
+        run: uv sync --frozen
+
+      # The toolchains and the Arduino framework are large; keep them between runs.
+      - name: Cache PlatformIO packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.platformio
+          key: platformio-${{ matrix.env }}-${{ hashFiles('platformio.ini', 'uv.lock') }}
+
+      - name: Build firmware
+        run: uv run pio run -e ${{ matrix.env }}
+
+      - name: Build web page image
+        run: uv run pio run -e ${{ matrix.env }} -t buildfs
+
+      - name: Upload binaries
+        uses: actions/upload-artifact@v7
+        with:
+          name: firmware-${{ matrix.env }}
+          path: |
+            .pio/build/${{ matrix.env }}/firmware.bin
+            .pio/build/${{ matrix.env }}/littlefs.bin
+          if-no-files-found: error

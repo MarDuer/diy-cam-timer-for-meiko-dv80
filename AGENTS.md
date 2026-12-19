@@ -97,6 +97,9 @@ mise run fw:ota            # compile and flash the ESP32 over Wi-Fi (OTA)
 mise run fw:uploadfs      # upload the web page (data/) over USB
 mise run fw:uploadfs:ota  # upload the web page over Wi-Fi
 mise run sim:web          # web interface simulator on the PC (127.0.0.1:8080)
+mise run fw:build:waveshare   # compile for the Waveshare ESP32-S3 board
+mise run fw:upload:waveshare  # flash the Waveshare board over USB
+mise run fw:ota:waveshare     # flash the Waveshare board over Wi-Fi
 mise run fw:monitor      # serial output of the ESP32
 mise run fw:clean        # remove firmware build output (.pio/)
 ```
@@ -143,7 +146,7 @@ deliberate confirmation — ask the user if in doubt.
 ├── pyproject.toml         Python tooling: Ruff, PlatformIO, commitizen, Zensical
 ├── uv.lock                exact versions (versioned)
 ├── platformio.ini         firmware configuration (board esp32dev, Arduino)
-├── src/                   firmware: main, buttons, cycle, network, outputs, settings, web
+├── src/                   firmware: board, buttons, cycle, network, outputs, settings, web
 ├── data/index.html        configuration web page (stored on the board)
 ├── tools/simulator/       Python simulator of the web interface
 ├── scripts/
